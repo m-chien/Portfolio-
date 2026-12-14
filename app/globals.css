@@ -17,223 +17,560 @@ html {
 body {
   margin: 0;
   overflow-x: hidden;
-  background: #0a0a16;
-  color: #f5f6ff;
-  font-family: var(--font-sans), "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #031c30;
+  color: #ecfeff;
+  font-family: var(--font-sans), "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 ::selection {
-  background: rgba(16, 185, 129, 0.35);
-  color: white;
+  background: rgba(45, 212, 191, 0.35);
+  color: #f0fdfa;
 }
 
-.noise {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+/* Custom aquatic scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 7px;
 }
 
-.grid-lines {
-  background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
-  background-size: 56px 56px;
+::-webkit-scrollbar-track {
+  background: rgba(2, 17, 34, 0.9);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(45, 212, 191, 0.55), rgba(56, 189, 248, 0.45));
+  border-radius: 9999px;
+  border: 2px solid rgba(2, 17, 34, 0.85);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(94, 234, 212, 0.85), rgba(56, 189, 248, 0.75));
+}
+
+.font-display {
+  font-family: var(--font-display), "Playfair Display", Georgia, serif;
 }
 
 .theme-root {
-  background: var(--page);
   color: var(--text);
-  transition: background-color .35s ease, color .35s ease;
+  transition: color 0.4s ease;
 }
 
+/* Deep Oceanarium (Default Dark) */
 .theme-dark {
-  --page: #08090b;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --surface: rgba(15, 17, 21, 0.78);
-  --soft: rgba(255, 255, 255, 0.035);
-  --nav: rgba(10, 12, 16, 0.82);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(52, 211, 153, 0.35);
-  --progress-track: rgba(255, 255, 255, 0.08);
-  --chart: #0d0f14;
-  --grid-color: rgba(255, 255, 255, 0.03);
-  --accent-text: #34d399;
-  --footer-orb: rgba(16, 185, 129, 0.08);
+  --page: #031829;
+  --page-deep: #010c19;
+  --text: #effcff;
+  --muted: #99cadb;
+  --surface: rgba(5, 34, 54, 0.58);
+  --surface-strong: rgba(4, 27, 45, 0.78);
+  --soft: rgba(125, 211, 252, 0.07);
+  --nav: rgba(4, 29, 47, 0.72);
+  --border: rgba(125, 211, 252, 0.16);
+  --border-strong: rgba(45, 212, 191, 0.52);
+  --accent-text: #5eead4;
+  --accent-aqua: #38bdf8;
+  --glass-rim: rgba(186, 230, 253, 0.2);
+  --tank-shadow: 0 24px 70px rgba(1, 12, 24, 0.42);
+  --pearl-bg: rgba(45, 212, 191, 0.12);
+  --pearl-text: #99f6e4;
 }
 
+/* Sunlit Reef Lagoon (Light Mode) */
 .theme-light {
-  --page: #f8fafc;
-  --text: #0f172a;
-  --muted: #64748b;
-  --surface: rgba(255, 255, 255, 0.88);
-  --soft: rgba(15, 23, 42, 0.03);
-  --nav: rgba(255, 255, 255, 0.9);
-  --border: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(16, 185, 129, 0.4);
-  --progress-track: rgba(15, 23, 42, 0.06);
-  --chart: #f1f5f9;
-  --grid-color: rgba(15, 23, 42, 0.035);
-  --accent-text: #059669;
-  --footer-orb: rgba(16, 185, 129, 0.06);
+  --page: #def4f9;
+  --page-deep: #bae4f2;
+  --text: #062838;
+  --muted: #2d5d73;
+  --surface: rgba(242, 252, 255, 0.74);
+  --surface-strong: rgba(247, 253, 255, 0.88);
+  --soft: rgba(14, 116, 144, 0.07);
+  --nav: rgba(235, 250, 254, 0.82);
+  --border: rgba(14, 116, 144, 0.18);
+  --border-strong: rgba(13, 148, 136, 0.52);
+  --accent-text: #0f766e;
+  --accent-aqua: #0284c7;
+  --glass-rim: rgba(255, 255, 255, 0.85);
+  --tank-shadow: 0 22px 58px rgba(7, 65, 92, 0.13);
+  --pearl-bg: rgba(13, 148, 136, 0.11);
+  --pearl-text: #0f766e;
 }
 
-.background-orbs {
-  background: 
-    radial-gradient(ellipse 70% 45% at 50% -12%, rgba(16, 185, 129, 0.08), transparent 70%),
-    radial-gradient(ellipse 50% 30% at 50% 100%, rgba(16, 185, 129, 0.04), transparent 60%);
-}
-
-.surface {
+/* Aquarium acrylic viewing glass */
+.aqua-glass {
   background: var(--surface);
   border: 1px solid var(--border);
-  backdrop-filter: blur(24px);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  box-shadow: var(--tank-shadow), inset 0 1px 0 var(--glass-rim);
 }
 
-.nav-glass { background: var(--nav); }
-.muted { color: var(--muted); }
-.accent { color: var(--accent-text); }
+.aqua-glass-strong {
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  box-shadow: var(--tank-shadow), inset 0 1px 0 var(--glass-rim);
+}
 
-.gradient-text {
-  background: linear-gradient(135deg, #ffffff 30%, #a7f3d0 75%, #34d399 100%);
+/* Panoramic exhibition tank frame with subtle caustic light sheen */
+.aqua-tank {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  box-shadow:
+    var(--tank-shadow),
+    inset 0 1px 0 var(--glass-rim),
+    inset 0 0 36px rgba(56, 189, 248, 0.05);
+}
+
+.aqua-tank::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    rgba(186, 230, 253, 0.14) 0%,
+    rgba(45, 212, 191, 0.03) 34%,
+    transparent 62%
+  );
+  opacity: 0.7;
+  transition: opacity 0.45s ease;
+}
+
+.aqua-tank:hover::before {
+  opacity: 1;
+}
+
+.nav-glass {
+  background: var(--nav);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 14px 40px rgba(1, 15, 30, 0.22), inset 0 1px 0 var(--glass-rim);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.accent {
+  color: var(--accent-text);
+}
+
+.aqua-headline {
+  background: linear-gradient(135deg, #f0fdfa 12%, #99f6e4 52%, #7dd3fc 92%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.theme-light .gradient-text {
-  background: linear-gradient(135deg, #0f172a 35%, #059669 80%, #10b981 100%);
+.theme-light .aqua-headline {
+  background: linear-gradient(135deg, #062838 15%, #0f766e 58%, #0284c7 96%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.availability {
-  border: 1px solid rgba(52, 211, 153, 0.25);
-  background: rgba(16, 185, 129, 0.06);
-  color: #a7f3d0;
+.aqua-pill {
+  border: 1px solid var(--border);
+  background: var(--soft);
+  color: var(--text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
-.theme-light .availability {
-  border: 1px solid rgba(5, 150, 105, 0.3);
-  background: rgba(16, 185, 129, 0.1);
-  color: #065f46;
+.aqua-pill:hover {
+  border-color: var(--border-strong);
 }
 
-.control-button {
+.aqua-control {
   border: 1px solid var(--border);
   background: var(--soft);
   color: var(--text);
 }
 
-.primary-link {
-  background: #ffffff;
-  color: #08090b;
-  font-weight: 600;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+.aqua-control:hover {
+  border-color: var(--border-strong);
+  background: rgba(45, 212, 191, 0.12);
 }
 
-.primary-link:hover {
-  background: #f1f5f9;
+.aqua-cta {
+  background: linear-gradient(135deg, #2dd4bf 0%, #0ea5e9 100%);
+  color: #03202e;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(14, 165, 233, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.aqua-cta:hover {
+  filter: brightness(1.06);
   transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(45, 212, 191, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
-.theme-light .primary-link {
-  background: #0f172a;
-  color: #ffffff;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
-}
-
-.theme-light .primary-link:hover {
-  background: #1e293b;
-}
-
-.emerald-link {
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(52, 211, 153, 0.35);
-  color: #34d399;
-  font-weight: 600;
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
-}
-
-.emerald-link:hover {
-  background: rgba(16, 185, 129, 0.2);
-  border-color: rgba(52, 211, 153, 0.6);
-  box-shadow: 0 0 28px rgba(16, 185, 129, 0.3);
-}
-
-.theme-light .emerald-link {
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(5, 150, 105, 0.35);
-  color: #047857;
-  box-shadow: 0 0 16px rgba(16, 185, 129, 0.12);
-}
-
-.theme-light .emerald-link:hover {
-  background: rgba(16, 185, 129, 0.18);
-  border-color: rgba(5, 150, 105, 0.6);
-  color: #064e3b;
-}
-
-.marquee-section {
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-  backdrop-filter: blur(14px);
-  transform: rotate(-2.5deg) scale(1.04);
-}
-
-.tech-pill {
+.aqua-secondary {
   border: 1px solid var(--border);
-  background: var(--soft);
+  background: var(--surface);
   color: var(--text);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+  backdrop-filter: blur(14px);
 }
 
-.theme-light .tech-pill {
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  background: rgba(15, 23, 42, 0.035);
-  color: #1e293b;
+.aqua-secondary:hover {
+  border-color: var(--border-strong);
+  background: rgba(45, 212, 191, 0.14);
 }
 
-.project-badge {
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(52, 211, 153, 0.25);
-  color: #6ee7b7;
+.aqua-badge {
+  background: var(--pearl-bg);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+  color: var(--pearl-text);
 }
 
-.theme-light .project-badge {
-  background: rgba(5, 150, 105, 0.08);
-  border: 1px solid rgba(5, 150, 105, 0.2);
-  color: #059669;
+.photo-overlay {
+  background: linear-gradient(to top, rgba(2, 18, 33, 0.88), rgba(3, 28, 48, 0.18) 52%, transparent);
 }
 
-.photo-overlay { background: linear-gradient(to top, rgba(8, 9, 11, .85), transparent 55%); }
-.gallery-shade { background: linear-gradient(to top, rgba(8, 9, 11, .95), transparent 62%); }
-.footer-glow { background: radial-gradient(ellipse at 50% 100%, var(--footer-orb), transparent 45%); }
+.gallery-shade {
+  background: linear-gradient(to top, rgba(2, 15, 29, 0.92), rgba(3, 25, 44, 0.25) 55%, transparent);
+}
 
-.marquee-track {
-  animation: marquee 26s linear infinite;
+/* Water current streams (double opposing flow) */
+.current-track-left {
+  animation: current-left 36s linear infinite;
   width: max-content;
 }
 
-.float-soft {
-  animation: float 6s ease-in-out infinite;
+.current-track-right {
+  animation: current-right 42s linear infinite;
+  width: max-content;
 }
 
-.pulse-dot {
-  animation: pulse-dot 2.2s ease-in-out infinite;
+.current-stream-wrap:hover .current-track-left,
+.current-stream-wrap:hover .current-track-right {
+  animation-play-state: paused;
 }
 
-@keyframes marquee {
-  to { transform: translateX(-50%); }
+@keyframes current-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
-@keyframes float {
-  50% { transform: translateY(-14px); }
+@keyframes current-right {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
 }
 
-@keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(102, 255, 218, .6); }
-  55% { box-shadow: 0 0 0 9px rgba(102, 255, 218, 0); }
+/* Gentle underwater buoyancy & seaweed sway */
+@keyframes kelp-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg) skewX(-2deg);
+  }
+  50% {
+    transform: rotate(5deg) skewX(3deg);
+  }
+}
+
+@keyframes kelp-sway-alt {
+  0%,
+  100% {
+    transform: rotate(5deg) skewX(2deg);
+  }
+  50% {
+    transform: rotate(-5deg) skewX(-3deg);
+  }
+}
+
+@keyframes caustic-drift {
+  0%,
+  100% {
+    transform: translateX(-4%) skewX(-12deg) scaleY(1);
+    opacity: 0.36;
+  }
+  50% {
+    transform: translateX(4%) skewX(-8deg) scaleY(1.06);
+    opacity: 0.56;
+  }
+}
+
+@keyframes bubble-float {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.9);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateY(-48px) translateX(6px) scale(1);
+  }
+  85% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-96px) translateX(-4px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-biolum {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.55);
+  }
+  60% {
+    box-shadow: 0 0 0 10px rgba(45, 212, 191, 0);
+  }
+}
+
+@keyframes water-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.kelp-sway {
+  transform-origin: bottom center;
+  animation: kelp-sway 7.5s ease-in-out infinite;
+}
+
+.kelp-sway-alt {
+  transform-origin: bottom center;
+  animation: kelp-sway-alt 9.2s ease-in-out infinite;
+}
+
+.caustic-ray {
+  animation: caustic-drift 11s ease-in-out infinite;
+}
+
+.pulse-biolum {
+  animation: pulse-biolum 2.5s ease-in-out infinite;
+}
+
+.bubble-float {
+  animation: bubble-float 4.8s ease-in-out infinite;
+}
+
+/* Giant Realistic Translucent Water Bubble (Projects & Orbs) */
+.water-bubble {
+  position: relative;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 24%,
+    rgba(224, 242, 254, 0.34) 0%,
+    rgba(45, 212, 191, 0.14) 36%,
+    rgba(6, 48, 74, 0.45) 74%,
+    rgba(94, 234, 212, 0.34) 100%
+  );
+  box-shadow:
+    inset 0 0 28px rgba(165, 243, 252, 0.34),
+    inset 14px 16px 28px rgba(255, 255, 255, 0.16),
+    inset -12px -18px 34px rgba(14, 165, 233, 0.38),
+    0 24px 60px rgba(1, 14, 28, 0.42),
+    0 0 32px rgba(45, 212, 191, 0.18);
+  border: 1.5px solid rgba(186, 230, 253, 0.48);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s ease,
+    border-color 0.45s ease,
+    border-radius 0.6s ease;
+}
+
+.water-bubble:hover {
+  border-color: rgba(153, 246, 228, 0.92);
+  box-shadow:
+    inset 0 0 36px rgba(165, 243, 252, 0.55),
+    inset 16px 18px 32px rgba(255, 255, 255, 0.25),
+    inset -14px -18px 38px rgba(45, 212, 191, 0.5),
+    0 30px 75px rgba(1, 16, 32, 0.55),
+    0 0 54px rgba(45, 212, 191, 0.42);
+  animation: bubble-wobble 3.2s ease-in-out infinite;
+}
+
+/* Specular glossy curved light reflection on top-left of water bubble */
+.bubble-gloss {
+  position: absolute;
+  top: 7%;
+  left: 14%;
+  width: 34%;
+  height: 18%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(186, 230, 253, 0.08));
+  transform: rotate(-28deg);
+  filter: blur(1.5px);
+  pointer-events: none;
+}
+
+/* Bottom inner caustic light bounce inside water bubble */
+.bubble-caustic-rim {
+  position: absolute;
+  bottom: 6%;
+  right: 14%;
+  width: 42%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(94, 234, 212, 0.52), transparent 72%);
+  transform: rotate(-24deg);
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+/* Organic buoyant floating keyframes for bubbles & jelly orbs */
+@keyframes bubble-bob-a {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  50% { transform: translateY(-14px) translateX(5px); }
+}
+
+@keyframes bubble-bob-b {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  50% { transform: translateY(12px) translateX(-6px); }
+}
+
+@keyframes bubble-wobble {
+  0%, 100% { border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%; }
+  25% { border-radius: 53% 47% 52% 48% / 48% 52% 47% 53%; }
+  50% { border-radius: 47% 53% 48% 52% / 53% 47% 52% 48%; }
+  75% { border-radius: 52% 48% 53% 47% / 49% 51% 48% 52%; }
+}
+
+.bob-a {
+  animation: bubble-bob-a 6.4s ease-in-out infinite;
+}
+
+.bob-b {
+  animation: bubble-bob-b 7.6s ease-in-out infinite;
+}
+
+/* Bioluminescent Jelly-Orb for glowing underwater stats */
+.jelly-orb {
+  position: relative;
+  border-radius: 48% 52% 54% 46% / 44% 46% 54% 56%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgba(165, 243, 252, 0.24) 0%,
+    rgba(6, 52, 78, 0.56) 58%,
+    rgba(45, 212, 191, 0.22) 100%
+  );
+  border: 1px solid rgba(125, 211, 252, 0.34);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 1px 14px rgba(186, 230, 253, 0.26),
+    0 18px 44px rgba(1, 14, 28, 0.35);
+}
+
+.theme-light .jelly-orb {
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(218, 246, 252, 0.72) 60%,
+    rgba(45, 212, 191, 0.22) 100%
+  );
+  border: 1px solid rgba(14, 116, 144, 0.26);
+  box-shadow:
+    inset 0 2px 12px rgba(255, 255, 255, 0.9),
+    0 14px 36px rgba(14, 116, 144, 0.14);
+}
+
+/* Sculptural Submarine Porthole Frame */
+.porthole-frame {
+  position: relative;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, rgba(165, 243, 252, 0.22), rgba(3, 28, 48, 0.85));
+  border: 2px solid rgba(125, 211, 252, 0.42);
+  box-shadow:
+    0 28px 75px rgba(1, 14, 28, 0.55),
+    0 0 0 8px rgba(6, 44, 68, 0.48),
+    0 0 0 9px rgba(153, 246, 228, 0.22),
+    inset 0 0 30px rgba(45, 212, 191, 0.25);
+}
+
+/* Sunlit Beach Hero: Golden Sun Corona, Drifting Clouds & Rolling Surf Waves */
+.bg-radial-sun {
+  background: radial-gradient(
+    circle,
+    rgba(254, 240, 138, 0.78) 0%,
+    rgba(253, 186, 116, 0.36) 42%,
+    rgba(254, 249, 195, 0) 74%
+  );
+}
+
+@keyframes cloud-drift-slow {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(52px); }
+}
+
+@keyframes cloud-drift-mid {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(-44px); }
+}
+
+@keyframes wave-lap-slow {
+  0%, 100% { transform: translateX(0px) translateY(0px); }
+  50% { transform: translateX(-24px) translateY(5px); }
+}
+
+@keyframes wave-lap-fast {
+  0%, 100% { transform: translateX(0px) translateY(0px); }
+  50% { transform: translateX(28px) translateY(-4px); }
+}
+
+.cloud-drift-slow {
+  animation: cloud-drift-slow 24s ease-in-out infinite;
+}
+
+.cloud-drift-mid {
+  animation: cloud-drift-mid 18s ease-in-out infinite;
+}
+
+.wave-lap-slow {
+  animation: wave-lap-slow 6.8s ease-in-out infinite;
+}
+
+.wave-lap-fast {
+  animation: wave-lap-fast 5.2s ease-in-out infinite;
+}
+
+@keyframes palm-sway-left {
+  0%, 100% { transform: rotate(-2.5deg) translateX(0px); }
+  50% { transform: rotate(3.2deg) translateX(6px); }
+}
+
+@keyframes palm-sway-right {
+  0%, 100% { transform: scaleX(-1) rotate(-2deg); }
+  50% { transform: scaleX(-1) rotate(3.5deg); }
+}
+
+.palm-sway-left {
+  transform-origin: top left;
+  animation: palm-sway-left 6.8s ease-in-out infinite;
+}
+
+.palm-sway-right {
+  transform-origin: top right;
+  animation: palm-sway-right 7.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
