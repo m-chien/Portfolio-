@@ -31,6 +31,29 @@ export const aquariumAssets = {
   jellyfishSolo: "/aquarium/jellyfish-solo.jpg",
 } as const;
 
+export const forestAssets = {
+  entrance: "/forest/forest-entrance.jpg",
+  canopy: "/forest/forest-canopy.jpg",
+  twilight: "/forest/forest-twilight.jpg",
+} as const;
+
+export const forestClearings = {
+  vi: [
+    { id: "gate", z: 0, dist: "0m", short: "Cổng rừng", name: "Cổng Thám Hiểm Kỹ Sư", ambience: "Thác nắng sớm & Chim rừng" },
+    { id: "blueprints", z: 230, dist: "230m", short: "Kiến trúc", name: "Sơ Đồ Kiến Trúc Hệ Thống", ambience: "Bướm xanh & Tia nắng tán" },
+    { id: "skilltree", z: 470, dist: "470m", short: "Cây kỹ năng", name: "Cổ Thụ Kỹ Năng RPG", ambience: "Rừng dương xỉ nguyên sinh" },
+    { id: "campfire", z: 710, dist: "710m", short: "Lửa trại Q&A", name: "Lửa Trại Hỏi Đáp Nhanh", ambience: "Chạng vạng & Đom đóm sáng" },
+    { id: "passport", z: 950, dist: "950m", short: "Hộ chiếu", name: "Hộ Chiếu Thực Tập & Liên Hệ", ambience: "Sương đêm huyền ảo" },
+  ],
+  en: [
+    { id: "gate", z: 0, dist: "0m", short: "Gate", name: "Engineer's Field Gate", ambience: "Waterfall & Songbirds" },
+    { id: "blueprints", z: 230, dist: "230m", short: "Blueprints", name: "System Architecture Lab", ambience: "Blue Morphos & Sunbeams" },
+    { id: "skilltree", z: 470, dist: "470m", short: "Skill Tree", name: "Ancient RPG Skill Tree", ambience: "Emerald Fern Cathedral" },
+    { id: "campfire", z: 710, dist: "710m", short: "Campfire Q&A", name: "Recruiter Campfire Q&A", ambience: "Twilight & Fireflies" },
+    { id: "passport", z: 950, dist: "950m", short: "Passport", name: "Internship Passport", ambience: "Misty Enchanted Woods" },
+  ],
+} as const;
+
 export const media = {
   avatar,
   projects: {

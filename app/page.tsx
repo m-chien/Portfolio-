@@ -18,6 +18,7 @@ import {
   Moon,
   Search,
   Sun,
+  Trees,
   Trophy,
   Volume2,
   VolumeX,
@@ -38,6 +39,9 @@ import { AquariumCursor } from "./components/AquariumCursor";
 import { AquariumIntro } from "./components/AquariumIntro";
 import { AquariumWorld } from "./components/AquariumWorld";
 import { BeachHero } from "./components/BeachHero";
+import { FoliageTransition } from "./components/FoliageTransition";
+import { forestAudio } from "./components/ForestAudio";
+import { ForestRealm } from "./components/ForestRealm";
 import { oceanAudio, useOceanSoundscape } from "./components/OceanAudio";
 import { CurrentBridge, DepthCompass } from "./components/OceanConnector";
 import {
@@ -110,6 +114,7 @@ function AquariumNav({
   soundEnabled,
   setSoundEnabled,
   onOpenCmd,
+  onEnterForest,
 }: {
   language: Language;
   setLanguage: (language: Language) => void;
@@ -118,6 +123,7 @@ function AquariumNav({
   soundEnabled: boolean;
   setSoundEnabled: (v: boolean) => void;
   onOpenCmd: () => void;
+  onEnterForest: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [altitude, setAltitude] = useState(5);
@@ -183,10 +189,10 @@ function AquariumNav({
           >
             TC
           </span>
-          <div className="hidden sm:flex flex-col leading-none">
-            <span className="font-display text-[15px] font-semibold tracking-tight">Minh Chiến</span>
+          <div className="flex flex-col leading-none">
+            <span className="font-display text-[13.5px] font-semibold tracking-tight sm:text-[15px]">Minh Chiến</span>
             <span
-              className={`mt-0.5 font-mono text-[9.5px] ${
+              className={`mt-0.5 font-mono text-[9px] sm:text-[9.5px] ${
                 isOnBeach ? "text-[#0c6b80]" : "text-[var(--accent-text)]"
               }`}
             >
@@ -311,9 +317,18 @@ function AquariumNav({
           </a>
 
           <div className="lg:hidden">
-            <IconButton label={t.menu} onClick={() => setOpen(!open)}>
+            <button
+              type="button"
+              aria-label={t.menu}
+              onClick={() => setOpen(!open)}
+              className={`grid h-9 w-9 place-items-center rounded-full transition ${
+                isOnBeach
+                  ? "border border-[#063a54]/15 bg-white/60 text-[#062d44] hover:bg-white/85"
+                  : "aqua-control"
+              }`}
+            >
               {open ? <X size={18} /> : <Menu size={18} />}
-            </IconButton>
+            </button>
           </div>
         </div>
       </nav>
@@ -324,7 +339,7 @@ function AquariumNav({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="nav-glass mx-auto mt-2.5 flex max-w-6xl flex-col rounded-3xl p-3 lg:hidden"
+            className="nav-glass mx-auto mt-2.5 flex max-w-6xl flex-col gap-1 rounded-3xl p-3 lg:hidden"
           >
             {links.map(([label, href]) => (
               <a
@@ -336,6 +351,20 @@ function AquariumNav({
                 {label}
               </a>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onEnterForest();
+              }}
+              className="mt-1 flex items-center justify-between rounded-2xl border border-[#6ee7b7]/35 bg-[#052c1d]/85 px-3.5 py-2.5 text-left text-xs font-bold text-[#ecfdf5]"
+            >
+              <span className="flex items-center gap-2">
+                <Trees size={15} className="text-[#4ade80]" />
+                <span>{language === "vi" ? "Rừng Nhiệt Đới 3D (Sổ tay kỹ sư)" : "3D Rainforest (Field Journal)"}</span>
+              </span>
+              <ArrowUpRight size={14} className="text-[#fde047]" />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -463,9 +492,9 @@ function SeabedFooter({
               oceanAudio.playPearlChime();
               onCopyEmail();
             }}
-            className="aqua-glass-strong group inline-flex items-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold text-[var(--text)] transition hover:-translate-y-0.5 hover:border-[#5eead4]"
+            className="aqua-glass-strong group inline-flex items-center gap-2 rounded-full px-4 py-3 text-xs font-semibold text-[var(--text)] transition hover:-translate-y-0.5 hover:border-[#5eead4] sm:gap-2.5 sm:px-6 sm:py-3.5 sm:text-sm"
           >
-            <Copy size={16} className="text-[var(--accent-text)] transition-transform group-hover:scale-110" />
+            <Copy size={15} className="shrink-0 text-[var(--accent-text)] transition-transform group-hover:scale-110" />
             <span>chientranminh355@gmail.com</span>
           </button>
 
@@ -542,6 +571,7 @@ function CommandPalette({
   soundEnabled,
   setSoundEnabled,
   onCopyEmail,
+  onEnterForest,
 }: {
   open: boolean;
   onClose: () => void;
@@ -552,6 +582,7 @@ function CommandPalette({
   soundEnabled: boolean;
   setSoundEnabled: (v: boolean) => void;
   onCopyEmail: () => void;
+  onEnterForest: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -573,6 +604,19 @@ function CommandPalette({
   };
 
   const items: CommandItem[] = [
+    {
+      id: "enter-forest-v2",
+      title: isVi ? "Sổ Tay Kỹ Sư Rừng Nhiệt Đới 3D (Version 2)" : "3D Rainforest Field Journal (Version 2)",
+      subtitle: isVi
+        ? "Sơ đồ kiến trúc, Cây kỹ năng RPG, Lửa trại Q&A & Hộ chiếu thực tập"
+        : "System blueprints, RPG skill tree, campfire Q&A & internship passport",
+      badge: "V2 · 3D",
+      icon: <Trees size={16} className="text-[#4ade80]" />,
+      action: () => {
+        onClose();
+        onEnterForest();
+      },
+    },
     {
       id: "nav-top",
       title: isVi ? "Trồi lên Mặt nước (Đầu trang)" : "Return to Sunlit Surface",
@@ -836,14 +880,55 @@ export default function Home() {
   const [language, setLanguage] = useState<Language>("vi");
   const [theme, setTheme] = useState<Theme>("dark");
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [realm, setRealm] = useState<"ocean" | "forest">("ocean");
+  const [transitionPhase, setTransitionPhase] = useState<"idle" | "closing" | "opening">("idle");
+  const [transitionTarget, setTransitionTarget] = useState<"ocean" | "forest">("forest");
   const [selectedCompetition, setSelectedCompetition] = useState<number | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeSkill, setActiveSkill] = useState<string | null>(null);
+  const transitionTimersRef = useRef<number[]>([]);
 
   const gyro = useDeviceGyroscope();
-  useOceanSoundscape(soundEnabled);
+  useOceanSoundscape(soundEnabled && realm === "ocean");
   const zones = oceanZones[language];
+
+  const switchRealm = (nextRealm: "ocean" | "forest") => {
+    if (nextRealm === realm || transitionPhase !== "idle") return;
+    transitionTimersRef.current.forEach((id) => window.clearTimeout(id));
+    transitionTimersRef.current = [];
+
+    setTransitionTarget(nextRealm);
+    setTransitionPhase("closing");
+
+    if (soundEnabled) {
+      forestAudio.setEnabled(true);
+      window.setTimeout(() => forestAudio.playFoliagePart(), 40);
+    }
+
+    const tSwap = window.setTimeout(() => {
+      setRealm(nextRealm);
+      setTransitionPhase("opening");
+      if (nextRealm === "ocean") {
+        forestAudio.setEnabled(false);
+        if (soundEnabled) oceanAudio.unlockAndStart(true);
+      } else {
+        oceanAudio.unlockAndStart(false);
+      }
+    }, 450);
+
+    const tDone = window.setTimeout(() => {
+      setTransitionPhase("idle");
+    }, 960);
+
+    transitionTimersRef.current.push(tSwap, tDone);
+  };
+
+  useEffect(() => {
+    return () => {
+      transitionTimersRef.current.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
 
   const handleToggleSkill = (skill: string | null) => {
     setActiveSkill((prev) => (prev === skill ? null : skill));
@@ -899,28 +984,37 @@ export default function Home() {
       {/* Opening Submersion Curtain with Real Underwater Scene & Betta Fish */}
       <AquariumIntro language={language} />
 
-      {/* Living Photorealistic Multi-Species Marine Wildlife Canvas */}
-      <AquariumWorld theme={theme} activeSkill={activeSkill} />
+      {/* Living Photorealistic Multi-Species Marine Wildlife Canvas (paused while in 3D Forest for peak 60fps!) */}
+      {realm === "ocean" && <AquariumWorld theme={theme} activeSkill={activeSkill} />}
 
       {/* Centered Water-Droplet Cursor */}
       <AquariumCursor />
 
       {/* Right-Edge Diving Depth Gauge & Live Species Guide */}
-      <DepthCompass language={language} />
+      {realm === "ocean" && <DepthCompass language={language} />}
 
       {/* Floating Glass Observation Deck Nav */}
-      <AquariumNav
-        language={language}
-        setLanguage={setLanguage}
-        theme={theme}
-        setTheme={setTheme}
-        soundEnabled={soundEnabled}
-        setSoundEnabled={setSoundEnabled}
-        onOpenCmd={() => setCmdOpen(true)}
-      />
+      {realm === "ocean" && (
+        <AquariumNav
+          language={language}
+          setLanguage={setLanguage}
+          theme={theme}
+          setTheme={setTheme}
+          soundEnabled={soundEnabled}
+          setSoundEnabled={setSoundEnabled}
+          onOpenCmd={() => setCmdOpen(true)}
+          onEnterForest={() => switchRealm("forest")}
+        />
+      )}
 
-      {/* Zone 0: 235vh Sticky Sunlit Beach -> Over-Under Split-Shot Ocean Plunge Portal */}
-      <BeachHero language={language} onCopyEmail={handleCopyEmail} gyro={gyro} />
+      {/* Zone 0: 235vh Sticky Sunlit Beach -> Over-Under Split-Shot Ocean Plunge Portal + Left Coconut Palm Forest Portal */}
+      <BeachHero
+        language={language}
+        onCopyEmail={handleCopyEmail}
+        onEnterForest={() => switchRealm("forest")}
+        paused={realm === "forest"}
+        gyro={gyro}
+      />
 
       <CurrentBridge depthLabel={zones[1].depth} zoneName={zones[1].name} wildlife={zones[1].wildlife} />
 
@@ -959,6 +1053,25 @@ export default function Home() {
       {/* Zone 5: Open-Water Seabed Sanctuary Footer */}
       <SeabedFooter language={language} theme={theme} onCopyEmail={handleCopyEmail} />
 
+      {/* Version 2: True 3D Z-Axis Tropical Rainforest Expedition (Entered via Left Coconut Palm!) */}
+      {realm === "forest" && (
+        <ForestRealm
+          language={language}
+          setLanguage={setLanguage}
+          soundEnabled={soundEnabled}
+          setSoundEnabled={setSoundEnabled}
+          onExitForest={() => switchRealm("ocean")}
+          onCopyEmail={handleCopyEmail}
+          onSelectAward={setSelectedCompetition}
+          lightboxOpen={selectedCompetition !== null}
+          onCloseLightbox={() => setSelectedCompetition(null)}
+          gyro={gyro}
+        />
+      )}
+
+      {/* Lush Foliage Curtain Parting Transition Overlay (Beach <-> Rainforest) */}
+      <FoliageTransition phase={transitionPhase} targetRealm={transitionTarget} language={language} />
+
       {/* Fullscreen Photo Lightbox */}
       <PhotoLightbox
         index={selectedCompetition}
@@ -968,7 +1081,7 @@ export default function Home() {
 
       {/* Floating Active Skill Filter Pill */}
       {activeSkill && (
-        <div className="aqua-glass-strong fixed bottom-6 left-6 z-50 flex items-center gap-2.5 rounded-full border-[#5eead4]/50 px-4 py-2.5 text-xs shadow-[0_12px_36px_rgba(45,212,191,0.35)]">
+        <div className="aqua-glass-strong fixed bottom-4 left-4 right-4 z-50 flex items-center justify-between gap-2.5 rounded-full border-[#5eead4]/50 px-4 py-2.5 text-xs shadow-[0_12px_36px_rgba(45,212,191,0.35)] sm:bottom-6 sm:left-6 sm:right-auto sm:justify-start">
           <span className="h-2 w-2 rounded-full bg-[#2dd4bf] pulse-biolum" />
           <span className="muted">{language === "vi" ? "Đang soi kỹ năng:" : "Skill highlight:"}</span>
           <span className="aqua-badge rounded-full px-2.5 py-0.5 font-mono font-semibold">
@@ -996,6 +1109,7 @@ export default function Home() {
         soundEnabled={soundEnabled}
         setSoundEnabled={setSoundEnabled}
         onCopyEmail={handleCopyEmail}
+        onEnterForest={() => switchRealm("forest")}
       />
 
       <ToastNotification

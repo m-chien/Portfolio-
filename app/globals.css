@@ -565,6 +565,93 @@ body {
   animation: palm-sway-right 7.6s ease-in-out infinite;
 }
 
+/* Interactive Coconut Palm Portal sway & emerald aura */
+@keyframes palm-tree-sway {
+  0%, 100% { transform: rotate(-1.4deg); }
+  50% { transform: rotate(2.1deg); }
+}
+
+.palm-tree-sway {
+  transform-origin: bottom left;
+  animation: palm-tree-sway 7.2s ease-in-out infinite;
+}
+
+@keyframes palm-crown-breeze {
+  0%, 100% { transform: rotate(-2.2deg) scale(1); }
+  50% { transform: rotate(2.8deg) scale(1.018); }
+}
+
+.palm-crown-breeze {
+  transform-origin: 182px 158px;
+  animation: palm-crown-breeze 5.8s ease-in-out infinite;
+}
+
+/* Forest Realm Version 2: Ultra-Fast GPU-Friendly Botanical Glass (zero backdrop-blur thrashing inside Z-scaling cards!) */
+.forest-hud-glass {
+  background: linear-gradient(145deg, rgba(5, 34, 24, 0.84), rgba(3, 20, 15, 0.92));
+  border: 1px solid rgba(110, 231, 183, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 16px 40px rgba(1, 12, 8, 0.5),
+    inset 0 1px 0 rgba(254, 240, 138, 0.14);
+}
+
+.forest-glass {
+  background: linear-gradient(145deg, rgba(6, 36, 26, 0.86), rgba(3, 20, 15, 0.93));
+  border: 1px solid rgba(110, 231, 183, 0.26);
+  box-shadow:
+    0 20px 48px rgba(1, 12, 8, 0.52),
+    inset 0 1px 0 rgba(254, 240, 138, 0.16);
+}
+
+.forest-amber-relic {
+  background: radial-gradient(
+    circle at 26% 20%,
+    rgba(253, 224, 71, 0.16) 0%,
+    rgba(12, 54, 38, 0.88) 44%,
+    rgba(4, 22, 16, 0.95) 100%
+  );
+  border: 1px solid rgba(167, 243, 208, 0.28);
+  box-shadow:
+    0 16px 40px rgba(1, 14, 9, 0.5),
+    inset 0 1px 0 rgba(254, 243, 199, 0.22);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.forest-amber-relic:hover {
+  transform: translateY(-4px) scale(1.018);
+  border-color: rgba(253, 224, 71, 0.8);
+  box-shadow:
+    0 22px 48px rgba(1, 14, 9, 0.62),
+    inset 0 1px 0 rgba(254, 243, 199, 0.38),
+    0 0 28px rgba(250, 204, 21, 0.25);
+}
+
+.forest-headline {
+  background: linear-gradient(135deg, #fef9c3 8%, #a7f3d0 52%, #34d399 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes firefly-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(190, 242, 100, 0.65), 0 0 14px rgba(190, 242, 100, 0.75);
+    opacity: 0.9;
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(190, 242, 100, 0), 0 0 22px rgba(253, 224, 71, 0.95);
+    opacity: 1;
+  }
+}
+
+.firefly-pulse {
+  animation: firefly-pulse 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

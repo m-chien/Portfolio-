@@ -79,7 +79,7 @@ export function KelpPearlVoyage({
 
   return (
     <OceanChamber id="journey" imageSrc={aquariumAssets.kelpForest} theme={theme} intensity="medium">
-      <div className="relative z-10 mx-auto max-w-6xl px-5 py-20 sm:px-7 lg:px-10 lg:py-28">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 py-14 sm:px-7 sm:py-20 lg:px-10 lg:py-28">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -91,7 +91,7 @@ export function KelpPearlVoyage({
             <Waves size={13} />
             {t.journeyZone}
           </span>
-          <h2 className="font-display mt-4 text-4xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl">
+          <h2 className="font-display mt-4 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl">
             {t.journeyTitle} <span className="aqua-headline italic">{t.journeyHighlight}</span>
           </h2>
           <p className="muted mx-auto mt-3.5 max-w-xl text-sm leading-relaxed">{t.journeyText}</p>
@@ -437,7 +437,7 @@ export function BioluminescentSonarReef({
 
   return (
     <OceanChamber id="activity" imageSrc={aquariumAssets.biolumReef} theme={theme} intensity="rich">
-      <div className="relative z-10 mx-auto max-w-7xl px-5 py-20 sm:px-7 lg:px-10 lg:py-28">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-7 sm:py-20 lg:px-10 lg:py-28">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -449,31 +449,31 @@ export function BioluminescentSonarReef({
             <Activity size={13} />
             {t.activityZone}
           </span>
-          <h2 className="font-display mt-4 text-4xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl">
+          <h2 className="font-display mt-4 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl">
             {t.activityTitle} <span className="aqua-headline italic">{t.activityHighlight}</span>
           </h2>
           <p className="muted mx-auto mt-3.5 max-w-xl text-sm leading-relaxed">{t.activityText}</p>
         </motion.div>
 
-        {/* 4 Floating Bioluminescent Jelly-Orbs (Organic underwater stat bubbles!) */}
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-5 sm:gap-8">
+        {/* 4 Floating Bioluminescent Jelly-Orbs (Balanced 2x2 on phones, staggered row on sm+!) */}
+        <div className="mx-auto mt-10 grid max-w-xs grid-cols-2 place-items-center gap-4 sm:mt-12 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-8">
           {orbs.map((o, idx) => (
             <div
               key={o.label}
-              className={`jelly-orb flex h-36 w-36 flex-col items-center justify-center p-4 text-center sm:h-40 sm:w-40 ${o.bob} ${
+              className={`jelly-orb flex h-[132px] w-[132px] flex-col items-center justify-center p-3 text-center sm:h-40 sm:w-40 sm:p-4 ${o.bob} ${
                 idx % 2 === 1 ? "sm:mt-6" : ""
               }`}
               style={{ animationDelay: o.delay }}
             >
-              <span className="mb-1.5">{o.icon}</span>
-              <p className="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">{o.val}</p>
-              <p className="muted mt-1 text-[11px] font-medium">{o.label}</p>
+              <span className="mb-1 sm:mb-1.5">{o.icon}</span>
+              <p className="font-display text-xl font-bold text-[var(--text)] sm:text-3xl">{o.val}</p>
+              <p className="muted mt-0.5 text-[10.5px] font-medium sm:mt-1 sm:text-[11px]">{o.label}</p>
             </div>
           ))}
         </div>
 
         {/* Circular Bioluminescent Plankton Contribution Reef (52 weeks) */}
-        <div className="aqua-glass mt-12 rounded-[2.5rem] p-6 sm:p-8">
+        <div className="aqua-glass mt-10 rounded-3xl p-4 sm:mt-12 sm:rounded-[2.5rem] sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[#2dd4bf] pulse-biolum" />
@@ -698,24 +698,24 @@ export function ObservatoryAndPearlVault({
 
   // Organic varied underwater lens silhouettes for each of the 6 competition memories!
   const pearlFrames = [
-    { shape: "rounded-[50%]", size: "h-[270px] w-[270px] sm:h-[310px] sm:w-[310px]", offset: "lg:mt-0", bob: "bob-a" },
-    { shape: "rounded-[46%_54%_50%_50%/58%_42%_58%_42%]", size: "h-[285px] w-[250px] sm:h-[325px] sm:w-[285px]", offset: "lg:mt-12", bob: "bob-b" },
-    { shape: "rounded-t-[130px] rounded-b-[40px]", size: "h-[245px] w-[225px] sm:h-[265px] sm:w-[240px]", offset: "lg:mt-4", bob: "bob-a" },
-    { shape: "rounded-[50%]", size: "h-[235px] w-[235px] sm:h-[255px] sm:w-[255px]", offset: "lg:mt-14", bob: "bob-b" },
-    { shape: "rounded-[40px_120px_40px_120px]", size: "h-[235px] w-[245px] sm:h-[255px] sm:w-[270px]", offset: "lg:mt-2", bob: "bob-a" },
-    { shape: "rounded-t-[130px] rounded-b-[45px]", size: "h-[245px] w-[230px] sm:h-[265px] sm:w-[245px]", offset: "lg:mt-10", bob: "bob-b" },
+    { shape: "rounded-[50%]", size: "h-[235px] w-[235px] sm:h-[310px] sm:w-[310px]", offset: "lg:mt-0", bob: "bob-a" },
+    { shape: "rounded-[46%_54%_50%_50%/58%_42%_58%_42%]", size: "h-[245px] w-[220px] sm:h-[325px] sm:w-[285px]", offset: "lg:mt-12", bob: "bob-b" },
+    { shape: "rounded-t-[110px] rounded-b-[36px] sm:rounded-t-[130px] sm:rounded-b-[40px]", size: "h-[225px] w-[205px] sm:h-[265px] sm:w-[240px]", offset: "lg:mt-4", bob: "bob-a" },
+    { shape: "rounded-[50%]", size: "h-[220px] w-[220px] sm:h-[255px] sm:w-[255px]", offset: "lg:mt-14", bob: "bob-b" },
+    { shape: "rounded-[36px_96px_36px_96px] sm:rounded-[40px_120px_40px_120px]", size: "h-[220px] w-[230px] sm:h-[255px] sm:w-[270px]", offset: "lg:mt-2", bob: "bob-a" },
+    { shape: "rounded-t-[110px] rounded-b-[40px] sm:rounded-t-[130px] sm:rounded-b-[45px]", size: "h-[225px] w-[210px] sm:h-[265px] sm:w-[245px]", offset: "lg:mt-10", bob: "bob-b" },
   ];
 
   return (
-    <section id="about" className="relative z-10 mx-auto max-w-7xl px-5 py-20 sm:px-7 lg:px-10 lg:py-28">
+    <section id="about" className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-7 sm:py-20 lg:px-10 lg:py-28">
       {/* Open-Water Submarine Porthole & Personal Philosophy (NO outer heavy rectangle!) */}
-      <div className="relative grid items-center gap-12 md:grid-cols-[0.44fr_0.56fr] lg:gap-16">
+      <div className="relative grid items-center gap-8 md:grid-cols-[0.44fr_0.56fr] md:gap-12 lg:gap-16">
         {isDark && (
           <img
             src={aquariumAssets.jellyfishSolo}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-20 h-72 w-72 select-none object-contain opacity-30 mix-blend-screen sm:h-96 sm:w-96"
+            className="pointer-events-none absolute -right-12 -top-20 h-60 w-60 select-none object-contain opacity-30 mix-blend-screen sm:h-96 sm:w-96"
           />
         )}
 
@@ -727,7 +727,7 @@ export function ObservatoryAndPearlVault({
           transition={{ duration: 0.8 }}
           className="relative mx-auto flex flex-col items-center"
         >
-          <div className="porthole-frame relative h-[285px] w-[285px] overflow-hidden p-2.5 sm:h-[330px] sm:w-[330px]">
+          <div className="porthole-frame relative h-[240px] w-[240px] overflow-hidden p-2 sm:h-[330px] sm:w-[330px] sm:p-2.5">
             <div className="relative h-full w-full overflow-hidden rounded-full">
               <Image
                 src={media.avatar}
@@ -736,9 +736,9 @@ export function ObservatoryAndPearlVault({
                 sizes="330px"
                 className="object-cover object-[50%_24%]"
               />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#021629]/95 via-[#021629]/45 to-transparent px-6 pb-6 pt-16 text-center">
-                <p className="font-display text-base font-semibold text-white">{t.portraitLabel}</p>
-                <p className="mt-0.5 text-[11px] text-[#99f6e4]/90">{t.portraitNote}</p>
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#021629]/95 via-[#021629]/45 to-transparent px-4 pb-5 pt-14 text-center sm:px-6 sm:pb-6 sm:pt-16">
+                <p className="font-display text-sm font-semibold text-white sm:text-base">{t.portraitLabel}</p>
+                <p className="mt-0.5 text-[10.5px] text-[#99f6e4]/90 sm:text-[11px]">{t.portraitNote}</p>
               </div>
             </div>
             {/* Curved glass reflection crescent */}
@@ -752,17 +752,17 @@ export function ObservatoryAndPearlVault({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.75 }}
-          className="relative z-10"
+          className="relative z-10 text-center md:text-left"
         >
           <span className="aqua-badge inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-xs font-medium">
             <Droplets size={13} />
             {t.storyZone}
           </span>
-          <h2 className="font-display mt-5 max-w-2xl text-3xl font-semibold leading-[1.14] text-[var(--text)] sm:text-5xl">
+          <h2 className="font-display mt-4 max-w-2xl text-2xl font-semibold leading-[1.16] text-[var(--text)] sm:mt-5 sm:text-5xl">
             {t.storyTitle} <span className="aqua-headline italic">{t.storyHighlight}</span>
           </h2>
-          <p className="muted mt-5 max-w-xl text-base leading-relaxed">{t.storyText}</p>
-          <div className="mt-7 flex flex-wrap gap-2">
+          <p className="muted mx-auto mt-4 max-w-xl text-sm leading-relaxed sm:mt-5 sm:text-base md:mx-0">{t.storyText}</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2 sm:mt-7 md:justify-start">
             {t.aboutTags.map((tag) => (
               <span key={tag} className="aqua-pill rounded-full px-4 py-1.5 text-xs font-medium backdrop-blur-md">
                 {tag}

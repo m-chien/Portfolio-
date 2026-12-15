@@ -113,37 +113,37 @@ export function ProjectBubbles({
     { sizeClass: string; offsetClass: string; bobClass: string; delay: string }
   > = {
     signsound: {
-      sizeClass: "h-[285px] w-[285px] sm:h-[330px] sm:w-[330px]",
+      sizeClass: "h-[248px] w-[248px] sm:h-[330px] sm:w-[330px]",
       offsetClass: "lg:mt-0",
       bobClass: "bob-a",
       delay: "0s",
     },
     cinema: {
-      sizeClass: "h-[235px] w-[235px] sm:h-[260px] sm:w-[260px]",
+      sizeClass: "h-[214px] w-[214px] sm:h-[260px] sm:w-[260px]",
       offsetClass: "lg:mt-16",
       bobClass: "bob-b",
       delay: "0.9s",
     },
     plants: {
-      sizeClass: "h-[230px] w-[230px] sm:h-[255px] sm:w-[255px]",
+      sizeClass: "h-[212px] w-[212px] sm:h-[255px] sm:w-[255px]",
       offsetClass: "lg:mt-8",
       bobClass: "bob-a",
       delay: "1.7s",
     },
     sports: {
-      sizeClass: "h-[220px] w-[220px] sm:h-[245px] sm:w-[245px]",
+      sizeClass: "h-[206px] w-[206px] sm:h-[245px] sm:w-[245px]",
       offsetClass: "lg:mt-4",
       bobClass: "bob-b",
       delay: "0.4s",
     },
     connect: {
-      sizeClass: "h-[235px] w-[235px] sm:h-[262px] sm:w-[262px]",
+      sizeClass: "h-[214px] w-[214px] sm:h-[262px] sm:w-[262px]",
       offsetClass: "lg:-mt-6",
       bobClass: "bob-a",
       delay: "1.3s",
     },
     analyst: {
-      sizeClass: "h-[230px] w-[230px] sm:h-[258px] sm:w-[258px]",
+      sizeClass: "h-[212px] w-[212px] sm:h-[258px] sm:w-[258px]",
       offsetClass: "lg:mt-10",
       bobClass: "bob-b",
       delay: "2.1s",
@@ -187,7 +187,7 @@ export function ProjectBubbles({
 
   return (
     <OceanChamber id="projects" imageSrc={aquariumAssets.coralGallery} theme={theme} intensity="medium">
-      <div className="relative z-10 mx-auto max-w-7xl px-5 py-20 sm:px-7 lg:px-10 lg:py-28">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-7 sm:py-20 lg:px-10 lg:py-28">
         {/* Clean Floating Header */}
         <motion.div
           initial={{ opacity: 0, y: 22 }}
@@ -200,7 +200,7 @@ export function ProjectBubbles({
             <Compass size={13} />
             {t.selectedZone}
           </span>
-          <h2 className="font-display mt-4 text-4xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl">
+          <h2 className="font-display mt-4 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl">
             {isVi ? "Bong bóng nước" : "Floating bubbles of"}{" "}
             <span className="aqua-headline italic">{isVi ? "dự án sống động." : "living projects."}</span>
           </h2>
