@@ -737,29 +737,29 @@ export function BeachHero({
 
   const handleSmoothPlunge = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    const target = document.getElementById("skills");
+    const target = document.getElementById("projects");
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
     }
   };
 
   return (
-    <section ref={runwayRef} id="top" className="relative h-[235vh] w-full">
+    <section ref={runwayRef} id="top" className="relative h-[165vh] w-full">
       {/* STICKY 100vh CINEMATIC SPLIT-SHOT STAGE */}
       <div className="sticky top-0 h-screen w-full overflow-hidden">
         {/* === LAYER 1 (UNDERNEATH): SUNLIT DEEP UNDERWATER OCEANARIUM === */}
-        <div className="absolute inset-0 -z-20 overflow-hidden bg-[#042d46]">
+        <div className="absolute inset-0 -z-20 overflow-hidden bg-[#102733]">
           <img
             ref={underPhotoRef}
             src={aquariumAssets.heroScene}
             alt=""
-            className="h-full w-full scale-[1.18] object-cover object-center brightness-[0.9] saturate-[1.12] will-change-transform"
+            className="h-full w-full scale-[1.18] object-cover object-center brightness-[0.76] saturate-[0.82] will-change-transform"
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(6,62,86,0.32) 0%, rgba(4,42,66,0.42) 60%, rgba(6,62,86,0.92) 100%)",
+                "linear-gradient(180deg, rgba(13,40,49,0.42) 0%, rgba(10,31,41,0.5) 60%, rgba(6,20,28,0.92) 100%)",
             }}
           />
         </div>
@@ -795,7 +795,7 @@ export function BeachHero({
             ref={beachPhotoRef}
             src={aquariumAssets.beachShore}
             alt=""
-            className="absolute inset-0 h-full w-full scale-[1.04] object-cover object-[50%_58%] brightness-[1.02] contrast-[1.05] saturate-[1.18] will-change-transform"
+            className="absolute inset-0 h-full w-full scale-[1.04] object-cover object-[50%_58%] brightness-[0.92] contrast-[1.02] saturate-[0.82] will-change-transform"
           />
 
           {/* Warm Sunbeam Atmosphere Wash */}
@@ -803,7 +803,7 @@ export function BeachHero({
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(circle at 16% 10%, rgba(254, 240, 138, 0.48) 0%, rgba(253, 224, 71, 0.14) 26%, transparent 52%), linear-gradient(180deg, rgba(12, 74, 132, 0.26) 0%, rgba(12, 74, 132, 0.14) 44%, rgba(254, 243, 199, 0.06) 76%, rgba(8, 86, 114, 0.24) 100%)",
+                "linear-gradient(180deg, rgba(15, 49, 63, 0.32) 0%, rgba(15, 49, 63, 0.16) 44%, rgba(7, 28, 38, 0.12) 76%, rgba(5, 23, 31, 0.38) 100%)",
             }}
           />
 
@@ -826,6 +826,7 @@ export function BeachHero({
             onMouseLeave={() => setPalmHovered(false)}
             aria-label={isVi ? "Click cây dừa để bước vào Rừng Rậm 3D" : "Click the coconut palm to enter the 3D Rainforest"}
             className="group absolute -left-8 top-8 z-10 flex h-[38vh] w-[170px] cursor-pointer items-end text-left opacity-90 focus:outline-none md:-bottom-3 md:-left-6 md:top-auto md:z-30 md:h-[88vh] md:w-[330px] md:opacity-100 lg:w-[400px] will-change-transform"
+            style={{ display: "none" }}
           >
             {/* Warm Emerald-Gold Rainforest Portal Halo behind the Palm Crown */}
             <div
@@ -901,9 +902,9 @@ export function BeachHero({
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.05 }}
-              className="mb-3.5 inline-flex max-w-[92vw] items-center gap-2 rounded-full border border-white/45 bg-[#043652]/50 px-3.5 py-1.5 text-[11px] font-semibold text-[#f0fdfa] shadow-sm backdrop-blur-md sm:mb-4 sm:px-4 sm:text-xs"
+              className="mb-3.5 inline-flex max-w-[92vw] items-center gap-2 rounded-full border border-white/25 bg-[#122f3a]/78 px-3.5 py-1.5 text-[11px] font-semibold text-[#e7f0ef] sm:mb-4 sm:px-4 sm:text-xs"
             >
-              <span className="h-2 w-2 shrink-0 rounded-full bg-[#fde047] shadow-[0_0_8px_#fde047]" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[#a7d5cf]" />
               <span className="truncate">
                 {isVi
                   ? "Software & Web Developer · CNTT — UTE Đà Nẵng"
@@ -915,7 +916,7 @@ export function BeachHero({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.85, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display text-[clamp(2.3rem,10.5vw,5.8rem)] font-bold leading-[1.06] tracking-[-0.02em] text-white drop-shadow-[0_6px_30px_rgba(3,46,82,0.62)] sm:whitespace-nowrap"
+              className="font-display text-[clamp(2.3rem,10.5vw,5.8rem)] font-bold leading-[1.06] tracking-[-0.02em] text-[#f4f8f7] drop-shadow-[0_4px_18px_rgba(2,18,25,0.45)] sm:whitespace-nowrap"
             >
               {t.heroName}
             </motion.h1>
@@ -924,10 +925,27 @@ export function BeachHero({
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto mt-3.5 max-w-2xl px-1 text-sm font-medium leading-relaxed text-white drop-shadow-[0_3px_18px_rgba(3,42,76,0.82)] sm:mt-5 sm:text-xl sm:leading-8"
+              className="mx-auto mt-3.5 max-w-2xl px-1 text-sm font-medium leading-relaxed text-[#e3eceb] drop-shadow-[0_3px_12px_rgba(2,18,25,0.48)] sm:mt-5 sm:text-xl sm:leading-8"
             >
               {t.heroAspiration}
             </motion.p>
+
+            <motion.ul
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              aria-label={isVi ? "Tóm tắt năng lực" : "Core profile"}
+              className="mt-5 flex max-w-3xl flex-wrap justify-center gap-2 px-1 text-[11px] font-semibold text-white sm:text-xs"
+            >
+              {(isVi
+                ? ["Java · Spring Boot", "Next.js · TypeScript", "GPA 3.58/4.0", "Sẵn sàng thực tập"]
+                : ["Java · Spring Boot", "Next.js · TypeScript", "GPA 3.58/4.0", "Open to internships"]
+              ).map((item) => (
+                <li key={item} className="rounded-full border border-white/20 bg-[#102b35]/80 px-3 py-1.5">
+                  {item}
+                </li>
+              ))}
+            </motion.ul>
 
             <motion.div
               initial={{ opacity: 0, y: 14 }}
@@ -936,12 +954,12 @@ export function BeachHero({
               className="mt-6 flex w-full max-w-md flex-wrap items-center justify-center gap-2.5 sm:mt-8 sm:max-w-none sm:gap-3"
             >
               <a
-                href="#skills"
+                href="#projects"
                 onClick={handleSmoothPlunge}
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#f59e0b] via-[#fbbf24] to-[#fde047] px-6 py-3 text-sm font-bold text-[#05263b] shadow-[0_12px_34px_rgba(245,158,11,0.45)] transition duration-300 hover:-translate-y-0.5 hover:brightness-105 sm:w-auto sm:py-3.5"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#b8d8d3] px-6 py-3 text-sm font-bold text-[#16343b] shadow-[0_10px_24px_rgba(1,16,22,0.24)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#c7e2dd] sm:w-auto sm:py-3.5"
               >
                 <Waves size={17} />
-                <span>{t.play}</span>
+                <span>{isVi ? "Xem dự án tiêu biểu" : "View selected work"}</span>
                 <ArrowDown size={15} className="transition-transform group-hover:translate-y-0.5" />
               </a>
 
@@ -949,19 +967,19 @@ export function BeachHero({
                 <a
                   href="/Tran-Minh-Chien-CV.pdf"
                   download
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-white/55 bg-[#043652]/50 px-4 py-3 text-xs font-semibold text-white shadow-md backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:bg-[#043652]/65 sm:flex-none sm:gap-2 sm:px-5 sm:py-3.5 sm:text-sm"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-white/24 bg-[#102b35]/82 px-4 py-3 text-xs font-semibold text-[#edf5f4] transition duration-300 hover:-translate-y-0.5 hover:bg-[#173843] sm:flex-none sm:gap-2 sm:px-5 sm:py-3.5 sm:text-sm"
                 >
-                  <FileDown size={15} className="text-[#fde047]" />
+                  <FileDown size={15} className="text-[#a7d5cf]" />
                   <span>{t.downloadCV}</span>
                 </a>
 
                 <button
                   type="button"
                   onClick={onCopyEmail}
-                  className="group inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-white/55 bg-[#043652]/50 px-4 py-3 text-xs font-semibold text-white shadow-md backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:bg-[#043652]/65 sm:flex-none sm:gap-2 sm:px-5 sm:py-3.5 sm:text-sm"
+                  className="group inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-white/24 bg-[#102b35]/82 px-4 py-3 text-xs font-semibold text-[#edf5f4] transition duration-300 hover:-translate-y-0.5 hover:bg-[#173843] sm:flex-none sm:gap-2 sm:px-5 sm:py-3.5 sm:text-sm"
                   title="chientranminh355@gmail.com"
                 >
-                  <Copy size={14} className="text-[#5eead4] transition-transform group-hover:scale-110" />
+                  <Copy size={14} className="text-[#a7d5cf] transition-transform group-hover:scale-110" />
                   <span>{isVi ? "Sao chép Email" : "Copy Email"}</span>
                 </button>
               </div>
@@ -972,6 +990,7 @@ export function BeachHero({
                 data-ocean-sfx="custom"
                 onClick={() => onEnterForest?.()}
                 className="flex w-full items-center justify-between gap-2.5 rounded-2xl border border-[#6ee7b7]/55 bg-[#052c1d]/85 px-4 py-2.5 text-left shadow-[0_10px_28px_rgba(3,28,20,0.45)] backdrop-blur-md transition active:scale-[0.98] md:hidden"
+                style={{ display: "none" }}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="firefly-pulse grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#34d399] to-[#eab308] text-[#042115]">
@@ -992,15 +1011,15 @@ export function BeachHero({
 
             {/* Bottom Dive Prompt */}
             <motion.a
-              href="#skills"
+              href="#projects"
               onClick={handleSmoothPlunge}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.7 }}
-              className="absolute bottom-9 left-1/2 -translate-x-1/2 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#032a42]/65 px-3.5 py-1.5 text-[11px] font-semibold text-[#f0fdfa] shadow-lg backdrop-blur-md transition hover:bg-[#032a42]/80 sm:bottom-24 sm:px-4 sm:text-xs"
+              className="absolute bottom-9 left-1/2 -translate-x-1/2 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#102b35]/82 px-3.5 py-1.5 text-[11px] font-semibold text-[#e7f0ef] transition hover:bg-[#173843] sm:bottom-24 sm:px-4 sm:text-xs"
             >
-              <span>{t.scroll}</span>
-              <ArrowDown size={13} className="animate-bounce text-[#5eead4]" />
+              <span>{isVi ? "Dự án tiêu biểu" : "Selected work"}</span>
+              <ArrowDown size={13} className="animate-bounce text-[#a7d5cf]" />
             </motion.a>
           </div>
         </div>

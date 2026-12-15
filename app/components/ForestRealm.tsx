@@ -71,9 +71,8 @@ export function ForestRealm({
   const clearings = forestClearings[language];
   const journal = forestJournalData[language];
 
-  // Live reactive HUD & interactive sanctuary states (ZERO per-frame meter state -> 0 mid-scroll React renders!)
+  // Interactive sanctuary state
   const [activeStop, setActiveStop] = useState(0);
-  const [isPausedAtStop, setIsPausedAtStop] = useState(true);
 
   // Inside Cabin (470m): open field notebook project selection
   const [activeProjectIdx, setActiveProjectIdx] = useState(0);
@@ -102,10 +101,6 @@ export function ForestRealm({
   const tintOverlayRef = useRef<HTMLDivElement | null>(null);
   const clearingRefs = useRef<(HTMLDivElement | null)[]>([]);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
-  const topMobileMetersRef = useRef<HTMLSpanElement | null>(null);
-  const topDesktopMetersRef = useRef<HTMLSpanElement | null>(null);
-  const bottomMobileMetersRef = useRef<HTMLSpanElement | null>(null);
-  const bottomDesktopMetersRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     gyroRef.current = gyro;
@@ -318,9 +313,7 @@ export function ForestRealm({
   // 60fps Pure GPU Compositor Z-Space & Portal Engine (0 mid-scroll React re-renders, 0 CSS filter passes!)
   useEffect(() => {
     let animId = 0;
-    let lastHudMeters = -1;
     let lastStop = -1;
-    let lastPaused = true;
     let lastDrawnZ = -999;
     let lastDrawnMx = -999;
     let lastDrawnMy = -999;
@@ -523,21 +516,6 @@ export function ForestRealm({
         }
       }
 
-      // 4. Direct DOM meter readout (ZERO React re-renders during scroll!)
-      const roundedM = Math.round(cam.z);
-      const meterLabel = `${roundedM}m`;
-      if (roundedM !== lastHudMeters) {
-        lastHudMeters = roundedM;
-        if (topMobileMetersRef.current) topMobileMetersRef.current.textContent = meterLabel;
-        if (topDesktopMetersRef.current) topDesktopMetersRef.current.textContent = meterLabel;
-      }
-      if (bottomMobileMetersRef.current && bottomMobileMetersRef.current.textContent !== meterLabel) {
-        bottomMobileMetersRef.current.textContent = meterLabel;
-      }
-      if (bottomDesktopMetersRef.current && bottomDesktopMetersRef.current.textContent !== meterLabel) {
-        bottomDesktopMetersRef.current.textContent = meterLabel;
-      }
-
       let nearestIdx = 0;
       let nearestDist = Infinity;
       CLEARING_ZS.forEach((cz, idx) => {
@@ -550,11 +528,6 @@ export function ForestRealm({
       if (nearestIdx !== lastStop) {
         lastStop = nearestIdx;
         setActiveStop(nearestIdx);
-      }
-      const nowPaused = lockedStopRef.current !== null && Math.abs(CLEARING_ZS[lockedStopRef.current] - cam.z) < 10;
-      if (nowPaused !== lastPaused) {
-        lastPaused = nowPaused;
-        setIsPausedAtStop(nowPaused);
       }
 
       animId = requestAnimationFrame(tick);
@@ -589,11 +562,11 @@ export function ForestRealm({
 
   return (
     <div
-      className="fixed inset-0 z-[110] h-[100dvh] w-screen overflow-hidden bg-[#14100c] text-[#f7f0e2] select-none"
+      className="fixed inset-0 z-[110] h-[100dvh] w-screen overflow-hidden bg-[#151b14] text-[#f3f3eb] select-none"
       aria-label={isVi ? "Hành trình Rừng, Túp Lều & Lâu Đài Đá Rêu" : "Forest, Cabin & Mossy Castle Journey"}
     >
       {/* === LAYER 1: 5 REAL PHOTOREALISTIC FOREST SANCTUARIES (ZERO CSS FILTER PASSES!) === */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#14100c]" style={{ contain: "strict" }}>
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#151b14]" style={{ contain: "strict" }}>
         {backdropSrcs.map((src, i) => (
           <img
             key={src}
@@ -630,9 +603,9 @@ export function ForestRealm({
           ref={tintOverlayRef}
           className="absolute inset-0 will-change-[opacity]"
           style={{
-            opacity: 0.36,
+            opacity: 0.3,
             background:
-              "radial-gradient(circle at 50% 48%, rgba(16, 12, 8, 0.14) 0%, rgba(14, 10, 7, 0.44) 68%, rgba(8, 6, 4, 0.78) 100%)",
+              "radial-gradient(circle at 50% 48%, rgba(14, 22, 15, 0.1) 0%, rgba(12, 18, 13, 0.3) 68%, rgba(5, 9, 6, 0.58) 100%)",
           }}
         />
       </div>
@@ -646,31 +619,28 @@ export function ForestRealm({
           <button
             type="button"
             onClick={onExitForest}
-            className="group inline-flex items-center gap-1.5 rounded-full border border-[#e2c89c]/30 bg-[#2a1f16]/80 px-3 py-1.5 text-[11px] font-semibold text-[#f7f0e2] transition hover:border-[#e6b96e]/80 hover:bg-[#38291d] sm:gap-2 sm:px-3.5 sm:text-xs"
+            className="group inline-flex items-center gap-1.5 rounded-full border border-[#d8d6c1]/25 bg-[#1c261c]/85 px-3 py-1.5 text-[11px] font-semibold text-[#f3f3eb] transition hover:border-[#bbc9aa]/65 hover:bg-[#263126] sm:gap-2 sm:px-3.5 sm:text-xs"
           >
-            <ArrowLeft size={13} className="text-[#e6b96e] transition-transform group-hover:-translate-x-0.5 sm:h-[14px] sm:w-[14px]" />
-            <Waves size={13} className="hidden text-[#9fd7e3] sm:inline" />
+            <ArrowLeft size={13} className="text-[#c4d0b6] transition-transform group-hover:-translate-x-0.5 sm:h-[14px] sm:w-[14px]" />
+            <Waves size={13} className="hidden text-[#cad8d4] sm:inline" />
             <span className="sm:hidden">{isVi ? "Bãi biển" : "Beach"}</span>
             <span className="hidden sm:inline">{isVi ? "Quay lại Bãi biển" : "Back to Beach"}</span>
           </button>
 
           {/* Compact Mobile Readout */}
           <div className="flex items-center gap-1.5 md:hidden">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#e6b96e]" />
-            <span ref={topMobileMetersRef} className="font-mono text-[11px] font-bold text-[#e6b96e]">0m</span>
             <span className="max-w-[96px] truncate text-[11px] font-medium text-[#f7f0e2]">
-              · {currentClearingInfo.short}
+              {currentClearingInfo.short}
             </span>
           </div>
 
           {/* Desktop Sanctuary Location Readout */}
           <div className="hidden items-center gap-2.5 md:flex">
-            <span className="h-2 w-2 rounded-full bg-[#e6b96e]" />
-            <span ref={topDesktopMetersRef} className="font-mono text-xs font-bold text-[#e6b96e]">0m</span>
-            <span className="text-xs text-[#d6c3a5]/55">/ 950m</span>
-            <span className="h-3.5 w-[1px] bg-[#e2c89c]/25" />
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#c4d0b6]">
+              {isVi ? "Hành trình Rừng" : "Forest journey"}
+            </span>
+            <span className="h-3.5 w-[1px] bg-[#d8d6c1]/25" />
             <span className="text-xs font-semibold text-[#f7f0e2]">{currentClearingInfo.name}</span>
-            <span className="text-[11px] text-[#d6c3a5]/80">· {currentClearingInfo.ambience}</span>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -686,8 +656,8 @@ export function ForestRealm({
               }}
               className={`flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition ${
                 soundEnabled
-                  ? "border-[#e6b96e]/50 bg-[#e6b96e]/15 text-[#f9e7c2]"
-                  : "border-[#e2c89c]/20 bg-white/5 text-[#d6c3a5]/70"
+                  ? "border-[#c4d0b6]/42 bg-[#c4d0b6]/12 text-[#edf2e9]"
+                  : "border-[#d8d6c1]/20 bg-white/5 text-[#d0d6ca]/70"
               }`}
             >
               {soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
@@ -699,7 +669,7 @@ export function ForestRealm({
             <button
               type="button"
               onClick={() => setLanguage(language === "vi" ? "en" : "vi")}
-              className="flex h-8 items-center gap-1 rounded-full border border-[#e2c89c]/25 bg-white/5 px-2.5 text-[11px] font-bold text-[#f7f0e2] transition hover:border-[#e6b96e]/70"
+              className="flex h-8 items-center gap-1 rounded-full border border-[#d8d6c1]/25 bg-white/5 px-2.5 text-[11px] font-bold text-[#f3f3eb] transition hover:border-[#c4d0b6]/65"
             >
               <Languages size={13} />
               <span>{language === "vi" ? "EN" : "VI"}</span>
@@ -1280,67 +1250,24 @@ export function ForestRealm({
       {/* === LAYER 5: WARM TIMBER BOTTOM TRAIL COMPASS (0m -> 950m) === */}
       <nav
         aria-label={isVi ? "La bàn đường rừng" : "Forest trail compass"}
-        className="fixed bottom-3 left-1/2 z-50 flex w-[min(94vw,700px)] -translate-x-1/2 flex-col items-center gap-1.5 sm:bottom-3.5"
+        className="fixed bottom-3 left-1/2 z-50 flex w-[min(94vw,700px)] -translate-x-1/2 flex-col items-center sm:bottom-3.5"
       >
-        <div
-          className={`pointer-events-none inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-[9.5px] transition-colors duration-300 sm:gap-2 sm:text-[10px] ${
-            isPausedAtStop
-              ? "border-[#e6b96e]/45 bg-[#1b140e]/92 text-[#f6e4bf]"
-              : "border-[#e2c89c]/25 bg-[#1b140e]/82 text-[#d9c7aa]"
-          }`}
-        >
-          <span
-            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-              isPausedAtStop ? "bg-[#e6b96e]" : "animate-ping bg-[#a3c293]"
-            }`}
-          />
-          <span className="truncate sm:hidden">
-            {isPausedAtStop ? (
-              `${currentClearingInfo.dist} · ${currentClearingInfo.short}`
-            ) : (
-              <>
-                <span ref={bottomMobileMetersRef}>0m</span> / 950m
-              </>
-            )}
-          </span>
-          <span className="hidden truncate sm:inline">
-            {isPausedAtStop ? (
-              activeStop < clearings.length - 1 ? (
-                isVi ? (
-                  `${currentClearingInfo.dist} · ${currentClearingInfo.name} · Lăn tiếp để đi sâu`
-                ) : (
-                  `${currentClearingInfo.dist} · ${currentClearingInfo.name} · Scroll to continue`
-                )
-              ) : isVi ? (
-                `${currentClearingInfo.dist} · ${currentClearingInfo.name}`
-              ) : (
-                `${currentClearingInfo.dist} · ${currentClearingInfo.name}`
-              )
-            ) : (
-              <>
-                {isVi ? "Đang bước dọc đường rừng · " : "Walking deeper into the woods · "}
-                <span ref={bottomDesktopMetersRef}>0m</span> / 950m
-              </>
-            )}
-          </span>
-        </div>
-
         <div className="forest-hud-glass flex w-full items-center gap-2 rounded-full px-3 py-2 sm:gap-3 sm:px-4">
           <button
             type="button"
             disabled={activeStop === 0}
             onClick={() => flyToStop(activeStop - 1)}
             aria-label={isVi ? "Điểm dừng trước" : "Previous stop"}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#e2c89c]/25 bg-[#241b13] text-[#f7f0e2] transition hover:border-[#e6b96e] disabled:opacity-30"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#d8d6c1]/22 bg-[#1c261c] text-[#f3f3eb] transition hover:border-[#c4d0b6] disabled:opacity-30"
           >
             <ChevronLeft size={15} />
           </button>
 
           <div className="relative flex flex-1 items-center justify-between px-1">
-            <div className="pointer-events-none absolute left-3 right-3 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-[#e2c89c]/20">
+            <div className="pointer-events-none absolute left-3 right-3 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-[#d8d6c1]/18">
               <div
                 ref={progressBarRef}
-                className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#a9c497] via-[#e6b96e] to-[#f4d7a1] will-change-transform"
+                className="h-full w-full origin-left rounded-full bg-[#b7c7a6] will-change-transform"
                 style={{ transform: "scaleX(0)" }}
               />
             </div>
@@ -1358,15 +1285,15 @@ export function ForestRealm({
                   <span
                     className={`h-3 w-3 rounded-full border transition-all duration-300 ${
                       isCurrent
-                        ? "scale-125 border-[#fbf0d8] bg-[#e6b96e]"
+                        ? "scale-125 border-[#edf2e9] bg-[#b7c7a6]"
                         : isPassed
-                        ? "border-[#c2d4b4] bg-[#8eb07c]"
-                        : "border-[#e2c89c]/40 bg-[#1d150f] group-hover:border-[#e6b96e]"
+                        ? "border-[#b7c7a6] bg-[#778d70]"
+                        : "border-[#d8d6c1]/35 bg-[#1c261c] group-hover:border-[#c4d0b6]"
                     }`}
                   />
                   <span
                     className={`hidden font-mono text-[10px] font-semibold transition sm:inline ${
-                      isCurrent ? "text-[#f8e4bc]" : "text-[#d6c3a5]/75 group-hover:text-white"
+                      isCurrent ? "text-[#edf2e9]" : "text-[#d0d6ca]/75 group-hover:text-white"
                     }`}
                   >
                     {cl.short}
@@ -1381,7 +1308,7 @@ export function ForestRealm({
             disabled={activeStop === clearings.length - 1}
             onClick={() => flyToStop(activeStop + 1)}
             aria-label={isVi ? "Điểm dừng kế tiếp" : "Next stop"}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#e2c89c]/25 bg-[#241b13] text-[#f7f0e2] transition hover:border-[#e6b96e] disabled:opacity-30"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#d8d6c1]/22 bg-[#1c261c] text-[#f3f3eb] transition hover:border-[#c4d0b6] disabled:opacity-30"
           >
             <ChevronRight size={15} />
           </button>

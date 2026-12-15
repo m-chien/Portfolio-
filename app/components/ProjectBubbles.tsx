@@ -228,7 +228,7 @@ export function ProjectBubbles({
                   {isActive && (
                     <motion.span
                       layoutId="tideCategoryUnderline"
-                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#6ee7d8]"
+                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[var(--accent-text)]"
                     />
                   )}
                 </button>
@@ -240,7 +240,7 @@ export function ProjectBubbles({
         {/* Active Skill Filter Notice (Only Appears When Filtering from #skills or a Tag!) */}
         {activeSkill && (
           <div className="mb-6 flex flex-wrap items-center gap-3 text-xs">
-            <span className="h-2 w-2 rounded-full bg-[#6ee7d8] pulse-biolum" />
+            <span className="h-2 w-2 rounded-full bg-[var(--accent-text)] pulse-biolum" />
             <span className="text-[var(--muted)]">
               {isVi ? "Đang làm nổi bật dự án dùng" : "Highlighting projects built with"}{" "}
               <strong className="font-semibold text-[var(--accent-text)]">{activeSkill}</strong>
@@ -263,10 +263,10 @@ export function ProjectBubbles({
             {/* Delicate Vertical Diving Depth Line with Live Floating Buoy Marker */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-4 left-0 top-4 w-px bg-gradient-to-b from-[#6ee7d8]/65 via-[#38bdf8]/30 to-transparent"
+              className="pointer-events-none absolute bottom-4 left-0 top-4 w-px bg-gradient-to-b from-[var(--accent-text)]/50 via-[var(--accent-text)]/15 to-transparent"
             >
               <span
-                className="absolute -left-[3.5px] h-2 w-2 rounded-full bg-[#6ee7d8] shadow-[0_0_12px_rgba(110,231,216,0.95)] transition-all duration-500 ease-out"
+                className="absolute -left-[3.5px] h-2 w-2 rounded-full bg-[var(--accent-text)] transition-all duration-500 ease-out"
                 style={{ top: `calc(${depthPercent}% - 4px)` }}
               />
             </div>
@@ -438,8 +438,8 @@ export function ProjectBubbles({
                 className="pointer-events-none absolute -inset-6 -z-10 rounded-[3rem] opacity-45 blur-3xl"
                 style={{
                   background: isDark
-                    ? "radial-gradient(circle at 45% 40%, rgba(45,212,191,0.22), rgba(14,165,233,0.08) 55%, transparent 78%)"
-                    : "radial-gradient(circle at 45% 40%, rgba(14,165,233,0.18), transparent 72%)",
+                    ? "radial-gradient(circle at 45% 40%, rgba(167,213,207,0.13), rgba(112,151,160,0.05) 55%, transparent 78%)"
+                    : "radial-gradient(circle at 45% 40%, rgba(79,137,146,0.12), transparent 72%)",
                 }}
               />
 
@@ -451,7 +451,7 @@ export function ProjectBubbles({
                   oceanAudio.playPearlChime();
                   setLightboxKey(selectedKey);
                 }}
-                className="exhibit-tank group relative block aspect-[16/11] w-full overflow-hidden rounded-[2rem] border border-white/20 bg-[#021524] shadow-[0_28px_80px_rgba(1,14,28,0.55)] cursor-pointer text-left"
+                className="exhibit-tank group relative block aspect-[16/11] w-full overflow-hidden rounded-[2rem] border border-[var(--border)] bg-[#0a202a] shadow-[0_18px_44px_rgba(1,14,20,0.34)] cursor-pointer text-left"
               >
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -478,7 +478,7 @@ export function ProjectBubbles({
                   className="ocean-caustic-sheen pointer-events-none absolute -left-1/4 -top-1/3 h-2/3 w-[140%]"
                   style={{
                     background:
-                      "linear-gradient(115deg, transparent 22%, rgba(186,238,255,0.18) 46%, rgba(110,231,216,0.09) 56%, transparent 78%)",
+                      "linear-gradient(115deg, transparent 22%, rgba(218,235,233,0.08) 46%, rgba(167,213,207,0.04) 56%, transparent 78%)",
                   }}
                 />
 
@@ -491,7 +491,7 @@ export function ProjectBubbles({
                 {/* Minimal Floating Waterline Caption Inside Glass Edge */}
                 <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-3">
                   <div>
-                    <p className="font-mono text-[10.5px] tracking-wider text-[#99f6e4]">
+                    <p className="font-mono text-[10.5px] tracking-wider text-[#b6d9d3]">
                       {activePersonal.depth} · {isVi ? activeMeta.depthTag.split("·")[1]?.trim() : activeMeta.depthTagEn.split("·")[1]?.trim()}
                     </p>
                     <p className="font-display text-lg font-bold text-white drop-shadow">
@@ -499,7 +499,7 @@ export function ProjectBubbles({
                     </p>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#02182a]/70 px-3 py-1 font-mono text-[10.5px] text-white backdrop-blur-sm transition group-hover:border-[#6ee7d8] group-hover:text-[#99f6e4]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#102b35]/85 px-3 py-1 font-mono text-[10.5px] text-white transition group-hover:border-[var(--border-strong)] group-hover:text-[#dcebea]">
                     <Maximize2 size={11} />
                     <span>{isVi ? "Xem toàn cảnh" : "Full view"}</span>
                   </span>

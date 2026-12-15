@@ -17,8 +17,8 @@ html {
 body {
   margin: 0;
   overflow-x: hidden;
-  background: #031c30;
-  color: #ecfeff;
+  background: #091b26;
+  color: #edf5f5;
   font-family: var(--font-sans), "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -58,60 +58,60 @@ body {
   transition: color 0.4s ease;
 }
 
-/* Deep Oceanarium (Default Dark — boosted contrast for crisp readability) */
+/* Quiet ocean palette: one muted seafoam accent lets the work, not the UI, lead. */
 .theme-dark {
-  --page: #031829;
-  --page-deep: #010c19;
-  --text: #ffffff;
-  --muted: #c2e0ec;
-  --surface: rgba(4, 28, 46, 0.76);
-  --surface-strong: rgba(3, 22, 38, 0.88);
-  --soft: rgba(125, 211, 252, 0.09);
-  --nav: rgba(3, 24, 40, 0.82);
-  --border: rgba(125, 211, 252, 0.22);
-  --border-strong: rgba(45, 212, 191, 0.58);
-  --accent-text: #67f3de;
-  --accent-aqua: #38bdf8;
-  --glass-rim: rgba(186, 230, 253, 0.22);
-  --tank-shadow: 0 24px 70px rgba(1, 12, 24, 0.48);
-  --pearl-bg: rgba(45, 212, 191, 0.16);
-  --pearl-text: #a7f3d0;
+  --page: #0a1d28;
+  --page-deep: #06131c;
+  --text: #eef6f5;
+  --muted: #a9bec4;
+  --surface: rgba(10, 29, 40, 0.9);
+  --surface-strong: rgba(7, 22, 31, 0.96);
+  --soft: rgba(148, 193, 197, 0.08);
+  --nav: rgba(8, 24, 34, 0.92);
+  --border: rgba(180, 207, 209, 0.18);
+  --border-strong: rgba(136, 192, 188, 0.52);
+  --accent-text: #a7d5cf;
+  --accent-aqua: #82b8c0;
+  --glass-rim: rgba(224, 240, 238, 0.12);
+  --tank-shadow: 0 18px 42px rgba(1, 12, 18, 0.3);
+  --pearl-bg: rgba(133, 190, 185, 0.12);
+  --pearl-text: #b6d9d3;
 }
 
 /* Sunlit Reef Lagoon (Light Mode) */
 .theme-light {
-  --page: #def4f9;
-  --page-deep: #bae4f2;
-  --text: #062838;
-  --muted: #2d5d73;
-  --surface: rgba(242, 252, 255, 0.74);
-  --surface-strong: rgba(247, 253, 255, 0.88);
-  --soft: rgba(14, 116, 144, 0.07);
-  --nav: rgba(235, 250, 254, 0.82);
-  --border: rgba(14, 116, 144, 0.18);
-  --border-strong: rgba(13, 148, 136, 0.52);
-  --accent-text: #0f766e;
-  --accent-aqua: #0284c7;
-  --glass-rim: rgba(255, 255, 255, 0.85);
-  --tank-shadow: 0 22px 58px rgba(7, 65, 92, 0.13);
-  --pearl-bg: rgba(13, 148, 136, 0.11);
-  --pearl-text: #0f766e;
+  --page: #e8f0f0;
+  --page-deep: #d5e4e5;
+  --text: #16313a;
+  --muted: #59717a;
+  --surface: rgba(246, 250, 249, 0.9);
+  --surface-strong: rgba(250, 252, 251, 0.96);
+  --soft: rgba(68, 116, 122, 0.07);
+  --nav: rgba(241, 247, 246, 0.94);
+  --border: rgba(64, 103, 109, 0.17);
+  --border-strong: rgba(66, 132, 128, 0.46);
+  --accent-text: #2d716e;
+  --accent-aqua: #4f8992;
+  --glass-rim: rgba(255, 255, 255, 0.75);
+  --tank-shadow: 0 16px 34px rgba(26, 67, 72, 0.1);
+  --pearl-bg: rgba(64, 129, 125, 0.1);
+  --pearl-text: #2d716e;
 }
 
 /* Aquarium acrylic viewing glass */
 .aqua-glass {
   background: var(--surface);
   border: 1px solid var(--border);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(100%);
+  -webkit-backdrop-filter: blur(12px) saturate(100%);
   box-shadow: var(--tank-shadow), inset 0 1px 0 var(--glass-rim);
 }
 
 .aqua-glass-strong {
   background: var(--surface-strong);
   border: 1px solid var(--border);
-  backdrop-filter: blur(24px) saturate(145%);
-  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(100%);
+  -webkit-backdrop-filter: blur(14px) saturate(100%);
   box-shadow: var(--tank-shadow), inset 0 1px 0 var(--glass-rim);
 }
 
@@ -120,12 +120,11 @@ body {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(100%);
+  -webkit-backdrop-filter: blur(12px) saturate(100%);
   box-shadow:
     var(--tank-shadow),
-    inset 0 1px 0 var(--glass-rim),
-    inset 0 0 36px rgba(56, 189, 248, 0.05);
+    inset 0 1px 0 var(--glass-rim);
 }
 
 .aqua-tank::before {
@@ -134,13 +133,8 @@ body {
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  background: linear-gradient(
-    125deg,
-    rgba(186, 230, 253, 0.14) 0%,
-    rgba(45, 212, 191, 0.03) 34%,
-    transparent 62%
-  );
-  opacity: 0.7;
+  background: linear-gradient(125deg, rgba(218, 235, 233, 0.08) 0%, transparent 58%);
+  opacity: 0.45;
   transition: opacity 0.45s ease;
 }
 
@@ -151,9 +145,9 @@ body {
 .nav-glass {
   background: var(--nav);
   border: 1px solid var(--border);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  box-shadow: 0 14px 40px rgba(1, 15, 30, 0.22), inset 0 1px 0 var(--glass-rim);
+  backdrop-filter: blur(14px) saturate(100%);
+  -webkit-backdrop-filter: blur(14px) saturate(100%);
+  box-shadow: 0 10px 28px rgba(1, 15, 22, 0.18), inset 0 1px 0 var(--glass-rim);
 }
 
 .muted {
@@ -166,18 +160,14 @@ body {
 
 .aqua-headline {
   font-style: normal !important;
-  background: linear-gradient(135deg, #ffffff 8%, #7ef9e5 55%, #7dd3fc 96%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  background: none;
+  color: var(--text);
 }
 
 .theme-light .aqua-headline {
   font-style: normal !important;
-  background: linear-gradient(135deg, #042536 12%, #0f766e 56%, #0369a1 96%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  background: none;
+  color: var(--text);
 }
 
 .aqua-pill {
@@ -203,16 +193,16 @@ body {
 }
 
 .aqua-cta {
-  background: linear-gradient(135deg, #2dd4bf 0%, #0ea5e9 100%);
-  color: #03202e;
+  background: #a7d5cf;
+  color: #133039;
   font-weight: 700;
-  box-shadow: 0 10px 30px rgba(14, 165, 233, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 8px 20px rgba(1, 18, 24, 0.2);
 }
 
 .aqua-cta:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.03);
   transform: translateY(-2px);
-  box-shadow: 0 14px 36px rgba(45, 212, 191, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  box-shadow: 0 10px 25px rgba(1, 18, 24, 0.24);
 }
 
 .aqua-secondary {
@@ -331,10 +321,10 @@ body {
 @keyframes pulse-biolum {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.55);
+    box-shadow: 0 0 0 0 rgba(167, 213, 207, 0.22);
   }
   60% {
-    box-shadow: 0 0 0 10px rgba(45, 212, 191, 0);
+    box-shadow: 0 0 0 5px rgba(167, 213, 207, 0);
   }
 }
 
@@ -364,7 +354,7 @@ body {
 }
 
 .pulse-biolum {
-  animation: pulse-biolum 2.5s ease-in-out infinite;
+  animation: pulse-biolum 4.5s ease-in-out infinite;
 }
 
 .bubble-float {
@@ -507,9 +497,9 @@ body {
 .bg-radial-sun {
   background: radial-gradient(
     circle,
-    rgba(254, 240, 138, 0.78) 0%,
-    rgba(253, 186, 116, 0.36) 42%,
-    rgba(254, 249, 195, 0) 74%
+    rgba(219, 232, 224, 0.38) 0%,
+    rgba(169, 198, 201, 0.18) 42%,
+    rgba(219, 232, 224, 0) 74%
   );
 }
 
@@ -590,65 +580,64 @@ body {
   animation: palm-crown-breeze 5.8s ease-in-out infinite;
 }
 
-/* Forest Realm Version 2: Warm Handcrafted Timber, Aged Cream Linen Paper & Moss Ink (Zero AI Neon, 60fps!) */
+/* Forest: quiet timber, linen paper and subdued moss — an editorial field journal, not a game HUD. */
 .forest-hud-glass {
-  background: linear-gradient(145deg, rgba(24, 18, 13, 0.9), rgba(16, 12, 9, 0.94));
-  border: 1px solid rgba(226, 200, 156, 0.24);
+  background: rgba(22, 29, 22, 0.9);
+  border: 1px solid rgba(218, 214, 193, 0.18);
   box-shadow:
-    0 12px 32px rgba(6, 5, 3, 0.55),
-    inset 0 1px 0 rgba(250, 238, 212, 0.12);
+    0 8px 22px rgba(5, 9, 6, 0.3),
+    inset 0 1px 0 rgba(247, 244, 231, 0.08);
 }
 
 .forest-parchment {
-  background: linear-gradient(155deg, #f8f2e4 0%, #efe5cf 100%);
-  color: #241b13;
-  border: 1px solid rgba(133, 104, 68, 0.34);
+  background: #f3f0e6;
+  color: #2b3028;
+  border: 1px solid rgba(89, 86, 66, 0.22);
   box-shadow:
-    0 24px 64px rgba(8, 6, 4, 0.55),
-    inset 0 1px 0 rgba(255, 253, 247, 0.85),
-    inset 0 0 42px rgba(168, 134, 84, 0.14);
+    0 14px 36px rgba(7, 12, 8, 0.32),
+    inset 0 1px 0 rgba(255, 255, 252, 0.72);
 }
 
 .forest-wood-panel {
-  background: linear-gradient(155deg, rgba(28, 21, 15, 0.9), rgba(18, 13, 10, 0.94));
-  color: #f6eedf;
-  border: 1px solid rgba(222, 192, 146, 0.24);
+  background: rgba(31, 35, 27, 0.94);
+  color: #f0eee4;
+  border: 1px solid rgba(220, 214, 190, 0.19);
   box-shadow:
-    0 24px 60px rgba(6, 5, 3, 0.55),
-    inset 0 1px 0 rgba(250, 238, 212, 0.1);
+    0 14px 34px rgba(5, 9, 6, 0.32),
+    inset 0 1px 0 rgba(250, 248, 236, 0.08);
 }
 
 .forest-polaroid {
-  background: #fbf6eb;
-  color: #261d15;
-  border: 1px solid rgba(124, 96, 60, 0.26);
+  background: #f7f5ed;
+  color: #2b3028;
+  border: 1px solid rgba(89, 86, 66, 0.2);
   box-shadow:
-    0 18px 40px rgba(6, 5, 3, 0.52),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 10px 24px rgba(5, 9, 6, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .forest-glass {
-  background: linear-gradient(145deg, rgba(28, 21, 15, 0.88), rgba(18, 13, 10, 0.93));
-  border: 1px solid rgba(222, 192, 146, 0.25);
+  background: rgba(26, 32, 24, 0.9);
+  border: 1px solid rgba(220, 214, 190, 0.18);
   box-shadow:
-    0 20px 48px rgba(6, 5, 3, 0.52),
-    inset 0 1px 0 rgba(250, 238, 212, 0.12);
+    0 14px 32px rgba(5, 9, 6, 0.3),
+    inset 0 1px 0 rgba(250, 248, 236, 0.08);
 }
 
 .forest-headline {
   font-style: normal !important;
-  color: #fbf5e6;
-  text-shadow: 0 4px 28px rgba(10, 8, 5, 0.65);
+  color: #f5f4ec;
+  text-shadow: 0 3px 16px rgba(5, 9, 6, 0.5);
 }
 
 @keyframes firefly-pulse {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(190, 242, 100, 0.65), 0 0 14px rgba(190, 242, 100, 0.75);
-    opacity: 0.9;
+    box-shadow: 0 0 0 0 rgba(190, 204, 154, 0.22), 0 0 9px rgba(190, 204, 154, 0.3);
+    opacity: 0.75;
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(190, 242, 100, 0), 0 0 22px rgba(253, 224, 71, 0.95);
-    opacity: 1;
+    box-shadow: 0 0 0 5px rgba(190, 204, 154, 0), 0 0 12px rgba(190, 204, 154, 0.38);
+    opacity: 0.9;
   }
 }
 

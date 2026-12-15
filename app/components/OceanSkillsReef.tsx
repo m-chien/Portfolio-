@@ -180,11 +180,11 @@ export function OceanSkillsReef({
                       className={`group relative cursor-pointer whitespace-nowrap px-4 py-1 transition-all duration-300 sm:px-7 ${row.depthClass} ${
                         isSelected
                           ? isDark
-                            ? "text-[#6ee7d8] drop-shadow-[0_0_24px_rgba(110,231,216,0.65)]"
+                            ? "text-[var(--accent-text)]"
                             : "text-[#0f766e]"
                           : isHovered
                           ? isDark
-                            ? "text-white drop-shadow-[0_0_20px_rgba(186,230,253,0.45)]"
+                            ? "text-[var(--text)]"
                             : "text-[#021c2c]"
                           : `${baseOpacity} hover:text-[var(--text)]`
                       }`}
@@ -195,7 +195,7 @@ export function OceanSkillsReef({
                         aria-hidden="true"
                         className={`absolute bottom-0 left-4 right-4 h-[1.5px] origin-center rounded-full transition-transform duration-300 sm:left-7 sm:right-7 ${
                           isSelected
-                            ? "scale-x-100 bg-[#6ee7d8]"
+                            ? "scale-x-100 bg-[var(--accent-text)]"
                             : isHovered
                             ? "scale-x-75 bg-white/55"
                             : "scale-x-0 bg-white/30"

@@ -36,20 +36,14 @@ import {
   type Language,
   type Theme,
 } from "./components/aquarium-data";
-import { AquariumCursor } from "./components/AquariumCursor";
-import { AquariumIntro } from "./components/AquariumIntro";
 import { AquariumWorld } from "./components/AquariumWorld";
 import { BeachHero } from "./components/BeachHero";
 import { FoliageTransition } from "./components/FoliageTransition";
 import { forestAudio } from "./components/ForestAudio";
 import { ForestRealm } from "./components/ForestRealm";
 import { oceanAudio, useOceanSoundscape } from "./components/OceanAudio";
-import { CurrentBridge, DepthCompass } from "./components/OceanConnector";
-import {
-  BioluminescentSonarReef,
-  KelpPearlVoyage,
-  ObservatoryAndPearlVault,
-} from "./components/OceanSections";
+import { CurrentBridge } from "./components/OceanConnector";
+import { ObservatoryAndPearlVault } from "./components/OceanSections";
 import { OceanSkillsReef } from "./components/OceanSkillsReef";
 import { ProjectBubbles } from "./components/ProjectBubbles";
 
@@ -165,12 +159,10 @@ function AquariumNav({
       : `Depth ${altitude}m`;
 
   const links = [
-    [t.nav[0], "#skills"],
-    [t.nav[1], "#projects"],
-    [t.nav[2], "#journey"],
-    [t.nav[3], "#activity"],
-    [t.nav[4], "#about"],
-    [t.nav[5], "#contact"],
+    [language === "vi" ? "Kỹ năng" : "Skills", "#skills"],
+    [language === "vi" ? "Dự án" : "Work", "#projects"],
+    [language === "vi" ? "Thành tích" : "Awards", "#about"],
+    [language === "vi" ? "Liên hệ" : "Contact", "#contact"],
   ] as const;
 
   return (
@@ -178,7 +170,7 @@ function AquariumNav({
       <nav
         className={`mx-auto flex max-w-6xl items-center justify-between rounded-full px-3 py-2 backdrop-blur-xl transition-all duration-500 sm:px-5 ${
           isOnBeach
-            ? "border border-[#063a54]/15 bg-white/70 text-[#062d44] shadow-[0_12px_36px_rgba(6,58,84,0.12)]"
+            ? "border border-white/18 bg-[#102b35]/88 text-[#edf5f4] shadow-[0_10px_28px_rgba(1,16,22,0.18)]"
             : "nav-glass text-[var(--text)]"
         }`}
       >
@@ -186,8 +178,8 @@ function AquariumNav({
           <span
             className={`grid h-8 w-8 place-items-center rounded-full text-[11px] font-extrabold transition-all group-hover:scale-105 ${
               isOnBeach
-                ? "bg-gradient-to-br from-[#fbbf24] via-[#f59e0b] to-[#0ea5e9] text-[#052436] shadow-sm"
-                : "bg-gradient-to-br from-[#5eead4] via-[#2dd4bf] to-[#0ea5e9] text-[#03202e] shadow-[0_0_16px_rgba(45,212,191,0.45)]"
+                ? "bg-[#b8d8d3] text-[#16343b] shadow-sm"
+                : "bg-[#a7d5cf] text-[#16343b] shadow-sm"
             }`}
           >
             TC
@@ -196,7 +188,7 @@ function AquariumNav({
             <span className="font-display text-[13.5px] font-semibold tracking-tight sm:text-[15px]">Minh Chiến</span>
             <span
               className={`mt-0.5 font-mono text-[9px] sm:text-[9.5px] ${
-                isOnBeach ? "text-[#0c6b80]" : "text-[var(--accent-text)]"
+                isOnBeach ? "text-[#b6d9d3]" : "text-[var(--accent-text)]"
               }`}
             >
               {depthLabel}
@@ -211,7 +203,7 @@ function AquariumNav({
               href={href}
               className={`relative text-[13px] font-medium transition after:absolute after:-bottom-1 after:left-0 after:h-[1.5px] after:w-0 after:rounded-full after:transition-all hover:after:w-full ${
                 isOnBeach
-                  ? "text-[#0c3f59]/80 hover:text-[#05263b] after:bg-[#0284c7]"
+                  ? "text-[#d7e5e3]/78 hover:text-white after:bg-[#a7d5cf]"
                   : "muted hover:text-[var(--text)] after:bg-[#2dd4bf]"
               }`}
             >
@@ -245,10 +237,10 @@ function AquariumNav({
             className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold transition ${
               soundEnabled
                 ? isOnBeach
-                  ? "border border-[#0284c7]/30 bg-[#0284c7]/10 text-[#053b54]"
-                  : "border border-[#5eead4]/55 bg-[#2dd4bf]/15 text-[var(--accent-text)] shadow-[0_0_14px_rgba(45,212,191,0.22)]"
+                  ? "border border-[#b8d8d3]/30 bg-[#b8d8d3]/10 text-[#dcebea]"
+                  : "border border-[#a7d5cf]/38 bg-[#a7d5cf]/10 text-[var(--accent-text)]"
                 : isOnBeach
-                ? "border border-[#063a54]/15 bg-white/50 text-[#0c3f59]/70"
+                ? "border border-white/14 bg-white/8 text-[#d7e5e3]/75"
                 : "aqua-control text-[var(--muted)]"
             }`}
           >
@@ -271,11 +263,11 @@ function AquariumNav({
             title={language === "vi" ? "Tìm kiếm nhanh (Ctrl + K)" : "Quick Search (Ctrl + K)"}
             className={`hidden sm:flex h-9 items-center gap-1.5 rounded-full px-3 text-xs transition ${
               isOnBeach
-                ? "border border-[#063a54]/15 bg-white/55 text-[#08354d] hover:bg-white/85"
+                ? "border border-white/14 bg-white/8 text-[#dcebea] hover:bg-white/14"
                 : "aqua-control text-[var(--muted)] hover:text-[var(--text)]"
             }`}
           >
-            <Command size={13} className={isOnBeach ? "text-[#0284c7]" : "text-[var(--accent-text)]"} />
+            <Command size={13} className={isOnBeach ? "text-[#b6d9d3]" : "text-[var(--accent-text)]"} />
             <span className="font-mono text-[10px] font-semibold">Ctrl K</span>
           </button>
 
@@ -286,7 +278,7 @@ function AquariumNav({
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             className={`grid h-9 w-9 place-items-center rounded-full transition hover:-translate-y-0.5 ${
               isOnBeach
-                ? "border border-[#063a54]/15 bg-white/55 text-[#062d44] hover:bg-white/85"
+                ? "border border-white/14 bg-white/8 text-[#edf5f4] hover:bg-white/14"
                 : "aqua-control"
             }`}
           >
@@ -299,7 +291,7 @@ function AquariumNav({
             onClick={() => setLanguage(language === "en" ? "vi" : "en")}
             className={`flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition ${
               isOnBeach
-                ? "border border-[#063a54]/15 bg-white/55 text-[#062d44] hover:bg-white/85"
+                ? "border border-white/14 bg-white/8 text-[#edf5f4] hover:bg-white/14"
                 : "aqua-control"
             }`}
           >
@@ -311,7 +303,7 @@ function AquariumNav({
             href="#contact"
             className={`hidden items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold sm:inline-flex transition ${
               isOnBeach
-                ? "bg-gradient-to-r from-[#044e69] to-[#0d9488] text-white shadow-sm hover:brightness-110"
+                ? "bg-[#b8d8d3] text-[#16343b] shadow-sm hover:bg-[#c7e2dd]"
                 : "aqua-cta"
             }`}
           >
@@ -326,7 +318,7 @@ function AquariumNav({
               onClick={() => setOpen(!open)}
               className={`grid h-9 w-9 place-items-center rounded-full transition ${
                 isOnBeach
-                  ? "border border-[#063a54]/15 bg-white/60 text-[#062d44] hover:bg-white/85"
+                  ? "border border-white/14 bg-white/8 text-[#edf5f4] hover:bg-white/14"
                   : "aqua-control"
               }`}
             >
@@ -360,13 +352,13 @@ function AquariumNav({
                 setOpen(false);
                 onEnterForest();
               }}
-              className="mt-1 flex items-center justify-between rounded-2xl border border-[#6ee7b7]/35 bg-[#052c1d]/85 px-3.5 py-2.5 text-left text-xs font-bold text-[#ecfdf5]"
+              className="mt-1 flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-left text-xs font-bold text-[var(--text)]"
             >
               <span className="flex items-center gap-2">
-                <Trees size={15} className="text-[#4ade80]" />
-                <span>{language === "vi" ? "Rừng Nhiệt Đới 3D (Sổ tay kỹ sư)" : "3D Rainforest (Field Journal)"}</span>
+                <Trees size={15} className="text-[var(--accent-text)]" />
+                <span>{language === "vi" ? "Khám phá Rừng (phần mở rộng)" : "Explore the Forest (bonus)"}</span>
               </span>
-              <ArrowUpRight size={14} className="text-[#fde047]" />
+              <ArrowUpRight size={14} className="text-[var(--accent-text)]" />
             </button>
           </motion.div>
         )}
@@ -432,10 +424,12 @@ function SeabedFooter({
   language,
   theme,
   onCopyEmail,
+  onExploreForest,
 }: {
   language: Language;
   theme: Theme;
   onCopyEmail: () => void;
+  onExploreForest: () => void;
 }) {
   const t = copy[language];
   const isDark = theme === "dark";
@@ -519,6 +513,15 @@ function SeabedFooter({
             <ArrowUp size={18} className="text-[var(--accent-text)]" />
           </a>
         </div>
+
+        <button
+          type="button"
+          onClick={onExploreForest}
+          className="mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--muted)] backdrop-blur-md transition hover:border-[#5eead4] hover:text-[var(--text)]"
+        >
+          <Trees size={14} className="text-[var(--accent-text)]" />
+          <span>{language === "vi" ? "Khám phá hành trình Rừng (phần mở rộng)" : "Explore the Forest journey (bonus)"}</span>
+        </button>
       </motion.div>
 
       {/* Clean Seabed Floor Footer Strip */}
@@ -1000,17 +1003,8 @@ export default function Home() {
 
   return (
     <main className={`theme-root theme-${theme} relative isolate min-h-screen overflow-x-clip`}>
-      {/* Opening Submersion Curtain with Real Underwater Scene & Betta Fish */}
-      <AquariumIntro language={language} />
-
       {/* Living Photorealistic Multi-Species Marine Wildlife Canvas (paused while in 3D Forest for peak 60fps!) */}
       {realm === "ocean" && <AquariumWorld theme={theme} activeSkill={activeSkill} />}
-
-      {/* Centered Water-Droplet Cursor */}
-      <AquariumCursor />
-
-      {/* Right-Edge Diving Depth Gauge & Live Species Guide */}
-      {realm === "ocean" && <DepthCompass language={language} />}
 
       {/* Floating Glass Observation Deck Nav */}
       {realm === "ocean" && (
@@ -1057,21 +1051,6 @@ export default function Home() {
           onToggleSkill={handleToggleSkill}
         />
 
-        <CurrentBridge depthLabel={zones[3].depth} zoneName={zones[3].name} wildlife={zones[3].wildlife} />
-
-        {/* Zone 3: Kelp Cathedral & Interactive Depth-Pearl Voyage */}
-        <KelpPearlVoyage
-          language={language}
-          theme={theme}
-          activeSkill={activeSkill}
-          onToggleSkill={(s) => handleToggleSkill(s)}
-        />
-
-        <CurrentBridge depthLabel={zones[4].depth} zoneName={zones[4].name} wildlife={zones[4].wildlife} />
-
-        {/* Zone 4: Bioluminescent Jelly-Orbs, Plankton Reef & Concentric Sonar Radar */}
-        <BioluminescentSonarReef language={language} theme={theme} />
-
         <CurrentBridge depthLabel={zones[5].depth} zoneName={zones[5].name} wildlife={zones[5].wildlife} />
 
         {/* Zone 5: Open-Water Submarine Porthole & Sculpted Pearl Awards Constellation */}
@@ -1082,7 +1061,12 @@ export default function Home() {
         />
 
         {/* Zone 5: Open-Water Seabed Sanctuary Footer */}
-        <SeabedFooter language={language} theme={theme} onCopyEmail={handleCopyEmail} />
+        <SeabedFooter
+          language={language}
+          theme={theme}
+          onCopyEmail={handleCopyEmail}
+          onExploreForest={() => switchRealm("forest")}
+        />
       </div>
 
       {/* Version 2: True 3D Z-Axis Tropical Rainforest Expedition (Entered via Left Coconut Palm!) */}
