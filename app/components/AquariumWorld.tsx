@@ -554,22 +554,22 @@ export function AquariumWorld({
     let smoothScrollVel = 0;
     let scrollProgress = 0;
 
-    // 1. HERO SCROLL-COMPANION GUIDE (Graceful Emperor Angelfish near top -> Sea Turtle mid -> Luminous Betta deep!)
-    // Glides serenely along outer corridors so it NEVER crowds hero headline or reading content.
+    // 1. CALM LEFT-MARGIN DIVING COMPANION (Graceful Angelfish / Luminous Betta swimming gently in the left margin!)
+    // Stays peacefully along the left open-water lane opposite the right Depth Compass — NEVER darts across the screen!
     const guide = {
-      x: width * 0.86,
-      y: height * 0.68,
-      vx: -0.6,
+      x: 78,
+      y: height * 0.36,
+      vx: 0,
       vy: 0,
-      facing: -1,
+      facing: 1,
       pitch: 0,
       phase: 0,
     };
 
     const escort = {
-      x: width * 0.92,
-      y: height * 0.74,
-      facing: -1,
+      x: 52,
+      y: height * 0.43,
+      facing: 1,
       pitch: 0,
       phase: 1.5,
     };
@@ -1107,105 +1107,86 @@ export function AquariumWorld({
         ctx.restore();
       });
 
-      // 7. FOREGROUND SCROLL-COMPANION GUIDE PAIR (Graceful Emperor Angelfish + Blue Tang Escort)
-      // Stays poised along outer-edge viewing corridors so text is NEVER obstructed!
-      const guideSprite = scrollProgress > 0.58 ? sprites.betta : sprites.angelfish;
-      const guideKind: SpeciesKind = scrollProgress > 0.58 ? "betta" : "angelfish";
+      // 7. CALM LEFT-MARGIN DIVING COMPANION PAIR (Emperor Angelfish -> Luminous Betta + tiny Blue Tang escort)
+      // Stays serenely in the open left margin lane (xl+ screens), diving vertically with scroll — NEVER darts across the middle!
+      const guideSprite = scrollProgress > 0.56 ? sprites.betta : sprites.angelfish;
+      const guideKind: SpeciesKind = scrollProgress > 0.56 ? "betta" : "angelfish";
 
-      if (!reducedMotion && width >= 640 && guideSprite) {
-        // Gentle side-edge sweeping patrol synchronized with scroll depth
-        const wave = Math.sin(scrollProgress * Math.PI * 4.5 + 0.9);
-        const edgeX = wave >= 0 ? width - 92 - (1 - wave) * 28 : 92 + (1 + wave) * 28;
-        const targetX = edgeX + Math.sin(time * 0.75) * 16;
-        const diveY = clamp(smoothScrollVel * 3.2, -75, 110);
-        const targetY =
-          height * (0.58 + 0.16 * Math.cos(scrollProgress * Math.PI * 2.4)) +
-          diveY +
-          Math.cos(time * 0.95) * 14;
+      if (!reducedMotion && width >= 1200 && guideSprite) {
+        // Gentle figure-eight hover strictly inside the calm left ocean margin (x: 64..102px)
+        const targetX = 80 + Math.sin(time * 0.52) * 16;
+        const baseY = height * (0.28 + scrollProgress * 0.44);
+        const diveY = clamp(smoothScrollVel * 1.8, -42, 60);
+        const targetY = clamp(baseY + diveY + Math.cos(time * 0.68) * 14, 110, height - 110);
 
         const prevX = guide.x;
         const prevY = guide.y;
-        guide.x = lerp(guide.x, targetX, 0.036);
-        guide.y = lerp(guide.y, targetY, 0.048);
+        guide.x = lerp(guide.x, targetX, 0.045);
+        guide.y = lerp(guide.y, targetY, 0.055);
         guide.vx = guide.x - prevX;
         guide.vy = guide.y - prevY;
 
-        // Smooth horizontal turn hysteresis (NEVER snaps upside down!)
-        if (guide.vx > 0.28) guide.facing = lerp(guide.facing, 1, 0.1);
-        else if (guide.vx < -0.28) guide.facing = lerp(guide.facing, -1, 0.1);
-        else {
-          const idleDir = guide.x > width * 0.5 ? -1 : 1;
-          guide.facing = lerp(guide.facing, idleDir, 0.04);
-        }
+        // Always faces calmly inward (+1) toward the portfolio — zero chaotic left-right flipping!
+        guide.facing = lerp(guide.facing, 1, 0.08);
 
-        // Gentle natural diving tilt clamped to ±19° max!
-        const desiredPitch = clamp((guide.vy + smoothScrollVel * 0.08) * 0.038, -0.33, 0.33);
-        guide.pitch = lerp(guide.pitch, desiredPitch * (guide.facing >= 0 ? 1 : -1), 0.09);
+        // Smooth natural diving tilt when scrolling down/up, gently leveling out when reading!
+        const desiredPitch = clamp((guide.vy + smoothScrollVel * 0.06) * 0.042, -0.26, 0.28);
+        guide.pitch = lerp(guide.pitch, desiredPitch, 0.09);
 
-        const swimEffort = 1 + Math.min(2.2, (Math.hypot(guide.vx, guide.vy) + Math.abs(smoothScrollVel) * 0.1) * 0.14);
-        guide.phase += 0.085 * swimEffort;
+        const swimEffort = 1 + Math.min(1.6, Math.abs(smoothScrollVel) * 0.06);
+        guide.phase += 0.072 * swimEffort;
 
-        // Delicate trailing oxygen bubbles when gliding downward
-        if (Math.abs(smoothScrollVel) > 2.2 || Math.random() < 0.06) {
-          const tailOffset = guide.facing >= 0 ? -42 : 42;
+        // Delicate oxygen bubbles rising gently behind tail when diving
+        if (Math.abs(smoothScrollVel) > 2.5 || Math.random() < 0.035) {
           trailBubbles.push({
-            x: guide.x + tailOffset + (Math.random() - 0.5) * 10,
-            y: guide.y + (Math.random() - 0.5) * 12,
-            r: 1.4 + Math.random() * 2.2,
-            vx: (Math.random() - 0.5) * 0.3,
-            vy: -0.65 - Math.random() * 0.85,
-            alpha: 0.62,
+            x: guide.x - 36 + (Math.random() - 0.5) * 8,
+            y: guide.y + (Math.random() - 0.5) * 10,
+            r: 1.3 + Math.random() * 2.0,
+            vx: (Math.random() - 0.5) * 0.25,
+            vy: -0.6 - Math.random() * 0.75,
+            alpha: 0.52,
           });
         }
 
-        // Smaller Reef Tang escort following calmly behind
+        // Tiny Reef Tang escort gliding calmly slightly behind & below in the same left margin
         if (sprites.reef) {
-          const eTargetX = guide.x + (guide.facing >= 0 ? -68 : 68) + Math.sin(time * 1.2) * 10;
-          const eTargetY = guide.y + 42 + Math.cos(time * 1.05) * 10;
-          const exPrev = escort.x;
+          const eTargetX = guide.x - 26 + Math.sin(time * 0.85 + 1.2) * 10;
+          const eTargetY = guide.y + 52 + Math.cos(time * 0.75) * 9;
           const eyPrev = escort.y;
-          escort.x = lerp(escort.x, eTargetX, 0.044);
-          escort.y = lerp(escort.y, eTargetY, 0.048);
-          const evx = escort.x - exPrev;
+          escort.x = lerp(escort.x, eTargetX, 0.048);
+          escort.y = lerp(escort.y, eTargetY, 0.052);
           const evy = escort.y - eyPrev;
 
-          if (evx > 0.2) escort.facing = lerp(escort.facing, 1, 0.1);
-          else if (evx < -0.2) escort.facing = lerp(escort.facing, -1, 0.1);
-          else escort.facing = lerp(escort.facing, guide.facing, 0.06);
-
-          escort.pitch = lerp(
-            escort.pitch,
-            clamp((evy + smoothScrollVel * 0.06) * 0.036, -0.28, 0.28) * (escort.facing >= 0 ? 1 : -1),
-            0.09
-          );
-          escort.phase += 0.095 * swimEffort;
+          escort.facing = lerp(escort.facing, 1, 0.08);
+          escort.pitch = lerp(escort.pitch, clamp((evy + smoothScrollVel * 0.05) * 0.038, -0.24, 0.26), 0.09);
+          escort.phase += 0.085 * swimEffort;
 
           drawNaturalMarineCreature(
-            fgCtx,
+            bgCtx,
             sprites.reef,
             escort.x,
             escort.y,
             escort.facing,
             escort.pitch,
-            66,
+            54,
             escort.phase,
             "reef",
-            isDark ? 0.82 : 0.74,
+            isDark ? 0.72 : 0.62,
             hasSkill
           );
         }
 
         drawNaturalMarineCreature(
-          fgCtx,
+          bgCtx,
           guideSprite,
           guide.x,
           guide.y,
           guide.facing,
           guide.pitch,
-          guideKind === "betta" ? 116 : 108,
+          guideKind === "betta" ? 96 : 92,
           guide.phase,
           guideKind,
-          isDark ? 0.92 : 0.84,
+          isDark ? 0.86 : 0.78,
           true
         );
       }

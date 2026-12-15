@@ -96,7 +96,7 @@ export function BeachHero({
   const beachPhotoRef = useRef<HTMLImageElement | null>(null);
   const heroTextRef = useRef<HTMLDivElement | null>(null);
   const palmLeftRef = useRef<HTMLButtonElement | null>(null);
-  const palmRightRef = useRef<SVGSVGElement | null>(null);
+  const palmRightRef = useRef<HTMLImageElement | null>(null);
   const underPhotoRef = useRef<HTMLImageElement | null>(null);
   const subWelcomeRef = useRef<HTMLDivElement | null>(null);
   const fxCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -737,7 +737,7 @@ export function BeachHero({
 
   const handleSmoothPlunge = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    const target = document.getElementById("projects");
+    const target = document.getElementById("skills");
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
     }
@@ -816,7 +816,7 @@ export function BeachHero({
             />
           </div>
 
-          {/* INTERACTIVE COCONUT PALM TREE PORTAL (Full clickable shore tree on md+, sleek corner canopy on mobile!) */}
+          {/* INTERACTIVE PHOTOREALISTIC COCONUT PALM TREE PORTAL (Real transparent PNG cutout!) */}
           <button
             ref={palmLeftRef}
             type="button"
@@ -825,12 +825,12 @@ export function BeachHero({
             onMouseEnter={() => setPalmHovered(true)}
             onMouseLeave={() => setPalmHovered(false)}
             aria-label={isVi ? "Click cây dừa để bước vào Rừng Rậm 3D" : "Click the coconut palm to enter the 3D Rainforest"}
-            className="group absolute -left-4 top-12 z-10 flex h-[38vh] w-[145px] cursor-pointer items-end text-left opacity-85 focus:outline-none md:bottom-0 md:left-0 md:top-auto md:z-30 md:h-[86vh] md:w-[290px] md:opacity-100 lg:w-[350px] will-change-transform"
+            className="group absolute -left-8 top-8 z-10 flex h-[38vh] w-[170px] cursor-pointer items-end text-left opacity-90 focus:outline-none md:-bottom-3 md:-left-6 md:top-auto md:z-30 md:h-[88vh] md:w-[330px] md:opacity-100 lg:w-[400px] will-change-transform"
           >
             {/* Warm Emerald-Gold Rainforest Portal Halo behind the Palm Crown */}
             <div
-              className={`pointer-events-none absolute left-4 top-[14%] h-64 w-64 rounded-full blur-3xl transition-all duration-500 ${
-                palmHovered ? "scale-125 opacity-90" : "scale-95 opacity-35"
+              className={`pointer-events-none absolute left-8 top-[10%] h-64 w-64 rounded-full blur-3xl transition-all duration-500 ${
+                palmHovered ? "scale-125 opacity-85" : "scale-95 opacity-25"
               }`}
               style={{
                 background:
@@ -838,124 +838,29 @@ export function BeachHero({
               }}
             />
 
-            {/* Handcrafted Full Tropical Coconut Palm Tree Rising From the Golden Sandy Beach */}
-            <svg
-              viewBox="0 0 360 680"
-              className={`palm-tree-sway h-full w-full overflow-visible transition-transform duration-500 ${
+            {/* Soft Natural Ground Shadow Under Real Trunk Base on Golden Sand */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-2 left-4 hidden h-6 w-40 rounded-full bg-[#092935]/35 blur-md md:block"
+            />
+
+            {/* Real Photorealistic Coconut Palm Tree Cutout PNG */}
+            <img
+              src={aquariumAssets.coconutPalm}
+              alt=""
+              className={`palm-tree-sway h-full w-full select-none object-contain object-left-bottom transition-transform duration-500 ${
                 palmHovered
-                  ? "scale-[1.035] drop-shadow-[0_14px_34px_rgba(16,185,129,0.48)]"
-                  : "drop-shadow-[0_14px_24px_rgba(4,47,46,0.34)]"
+                  ? "scale-[1.035] brightness-[1.05] drop-shadow-[0_14px_34px_rgba(16,185,129,0.42)]"
+                  : "drop-shadow-[0_14px_22px_rgba(4,40,46,0.34)]"
               }`}
-              fill="none"
-            >
-              <defs>
-                <linearGradient id="coconutTrunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#422006" />
-                  <stop offset="45%" stopColor="#78350f" />
-                  <stop offset="82%" stopColor="#b45309" />
-                  <stop offset="100%" stopColor="#d97706" />
-                </linearGradient>
-                <linearGradient id="palmLeafRich" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#064e3b" />
-                  <stop offset="52%" stopColor="#15803d" />
-                  <stop offset="100%" stopColor="#4ade80" />
-                </linearGradient>
-                <linearGradient id="palmLeafSun" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#14532d" />
-                  <stop offset="50%" stopColor="#16a34a" />
-                  <stop offset="100%" stopColor="#a3e635" />
-                </linearGradient>
-                <radialGradient id="coconutNut" cx="35%" cy="30%" r="65%">
-                  <stop offset="0%" stopColor="#a16207" />
-                  <stop offset="55%" stopColor="#713f12" />
-                  <stop offset="100%" stopColor="#422006" />
-                </radialGradient>
-              </defs>
-
-              {/* Soft Ground Shadow Cast Across Golden Beach Sand */}
-              <ellipse cx="98" cy="662" rx="115" ry="18" fill="rgba(12, 42, 48, 0.28)" />
-
-              {/* Curved Segmented Coconut Palm Trunk */}
-              <path
-                d="M 18 675 C 36 530, 74 375, 168 168 L 191 174 C 118 378, 86 530, 76 675 Z"
-                fill="url(#coconutTrunkGrad)"
-              />
-              {/* Organic Palm Trunk Bark Ring Ridges */}
-              <g stroke="rgba(254, 243, 199, 0.28)" strokeWidth="2.2" strokeLinecap="round">
-                <path d="M 27 635 Q 50 627 76 636" />
-                <path d="M 32 595 Q 54 587 79 596" />
-                <path d="M 39 555 Q 61 547 84 556" />
-                <path d="M 48 515 Q 70 507 92 516" />
-                <path d="M 59 474 Q 80 466 101 476" />
-                <path d="M 71 433 Q 92 426 112 436" />
-                <path d="M 85 392 Q 104 386 123 396" />
-                <path d="M 100 352 Q 118 346 136 356" />
-                <path d="M 116 312 Q 133 307 149 317" />
-                <path d="M 133 272 Q 148 268 162 278" />
-                <path d="M 149 233 Q 163 229 175 239" />
-                <path d="M 164 198 Q 176 195 186 204" />
-              </g>
-
-              {/* Lush Swaying Palm Crown + Coconuts + 7 Sweeping Fronds */}
-              <g className="palm-crown-breeze">
-                {/* Back Frond 1: Sweeping Upper Left */}
-                <path d="M 176 160 Q 82 72 -18 96" stroke="#14532d" strokeWidth="5" strokeLinecap="round" />
-                <path d="M 152 138 C 118 118 90 132 76 160 C 98 140 124 134 146 144 Z" fill="url(#palmLeafRich)" />
-                <path d="M 122 118 C 82 100 50 122 36 154 C 60 128 92 118 118 124 Z" fill="url(#palmLeafRich)" />
-                <path d="M 88 102 C 46 88 12 116 -2 150 C 26 122 58 108 86 108 Z" fill="url(#palmLeafRich)" />
-                <path d="M 128 114 C 98 76 54 64 16 74 C 58 74 96 88 122 116 Z" fill="#16a34a" opacity="0.88" />
-
-                {/* Back Frond 2: Sweeping High Upward */}
-                <path d="M 180 154 Q 152 44 74 -8" stroke="#14532d" strokeWidth="4.5" strokeLinecap="round" />
-                <path d="M 170 120 C 138 92 108 74 82 74 C 112 84 142 104 166 128 Z" fill="url(#palmLeafRich)" />
-                <path d="M 158 84 C 122 54 88 38 58 40 C 94 50 126 70 154 94 Z" fill="url(#palmLeafSun)" />
-                <path d="M 162 96 C 184 58 202 28 214 6 C 194 34 176 66 158 102 Z" fill="#22c55e" opacity="0.85" />
-
-                {/* Hero Frond 3: Sweeping Upper Right into Sky */}
-                <path d="M 184 156 Q 272 56 356 84" stroke="#15803d" strokeWidth="5.2" strokeLinecap="round" />
-                <path d="M 206 134 C 228 158 226 196 208 224 C 232 198 242 162 220 128 Z" fill="url(#palmLeafRich)" />
-                <path d="M 234 114 C 262 142 262 186 244 218 C 270 188 278 148 250 108 Z" fill="url(#palmLeafSun)" />
-                <path d="M 268 96 C 298 124 302 168 286 202 C 312 170 314 130 284 92 Z" fill="url(#palmLeafSun)" />
-                <path d="M 304 86 C 334 112 338 152 326 184 C 348 154 348 118 318 84 Z" fill="url(#palmLeafRich)" />
-                <path d="M 220 122 C 254 80 302 58 346 58 C 302 70 258 92 228 124 Z" fill="#4ade80" opacity="0.82" />
-
-                {/* Hero Frond 4: Wide Dramatic Arching Right */}
-                <path d="M 186 162 Q 292 128 368 208" stroke="#166534" strokeWidth="5.4" strokeLinecap="round" />
-                <path d="M 212 156 C 236 192 228 242 204 274 C 236 244 252 198 228 154 Z" fill="url(#palmLeafRich)" />
-                <path d="M 244 152 C 274 190 270 244 246 280 C 280 246 292 196 262 152 Z" fill="url(#palmLeafSun)" />
-                <path d="M 278 156 C 310 194 310 246 288 282 C 322 248 330 198 296 156 Z" fill="url(#palmLeafSun)" />
-                <path d="M 314 168 C 344 202 346 246 330 278 C 358 246 362 206 330 168 Z" fill="url(#palmLeafRich)" />
-                <path d="M 244 148 C 286 122 336 124 374 152 C 334 138 288 138 254 152 Z" fill="#4ade80" opacity="0.78" />
-
-                {/* Frond 5: Graceful Drooping Mid-Right */}
-                <path d="M 186 168 Q 268 202 316 296" stroke="#14532d" strokeWidth="4.8" strokeLinecap="round" />
-                <path d="M 208 180 C 218 222 198 268 172 294 C 206 268 232 228 222 184 Z" fill="url(#palmLeafRich)" />
-                <path d="M 238 198 C 254 242 238 292 214 322 C 250 292 270 246 254 202 Z" fill="url(#palmLeafRich)" />
-                <path d="M 268 226 C 286 266 276 312 258 340 C 292 310 302 268 282 230 Z" fill="url(#palmLeafSun)" />
-
-                {/* Frond 6: Sweeping Lower-Left Frame */}
-                <path d="M 174 166 Q 76 168 -16 246" stroke="#14532d" strokeWidth="5" strokeLinecap="round" />
-                <path d="M 146 168 C 122 204 122 252 138 282 C 114 252 106 206 130 168 Z" fill="url(#palmLeafRich)" />
-                <path d="M 110 174 C 82 212 78 262 94 294 C 68 262 64 214 92 174 Z" fill="url(#palmLeafSun)" />
-                <path d="M 70 188 C 40 226 32 274 44 306 C 22 274 22 228 52 188 Z" fill="url(#palmLeafRich)" />
-                <path d="M 32 208 C 6 244 -4 286 6 314 C -14 284 -10 242 16 208 Z" fill="url(#palmLeafRich)" />
-
-                {/* Cluster of 3 Glossy Tropical Coconuts */}
-                <circle cx="168" cy="176" r="14" fill="url(#coconutNut)" />
-                <circle cx="192" cy="178" r="13.5" fill="url(#coconutNut)" />
-                <circle cx="180" cy="193" r="13" fill="url(#coconutNut)" />
-                <circle cx="164" cy="171" r="3.5" fill="rgba(254, 243, 199, 0.35)" />
-                <circle cx="188" cy="173" r="3.2" fill="rgba(254, 243, 199, 0.35)" />
-                <circle cx="176" cy="188" r="3" fill="rgba(254, 243, 199, 0.32)" />
-              </g>
-            </svg>
+            />
 
             {/* Inviting Floating Rainforest Portal Signpost right beside the Palm Trunk (md+ desktop/tablet; mobile uses dedicated CTA pill!) */}
             <div
-              className={`hidden md:flex absolute bottom-28 left-12 lg:left-14 items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 backdrop-blur-xl transition-all duration-300 ${
+              className={`hidden md:flex absolute bottom-28 left-16 lg:left-20 items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 backdrop-blur-xl transition-all duration-300 ${
                 palmHovered
                   ? "translate-x-1.5 scale-105 border-[#bef264]/80 bg-[#052e1e]/95 shadow-[0_14px_40px_rgba(16,185,129,0.52)]"
-                  : "border-[#6ee7b7]/45 bg-[#052c1d]/80 shadow-[0_10px_30px_rgba(3,28,20,0.45)]"
+                  : "border-[#6ee7b7]/45 bg-[#052c1d]/85 shadow-[0_10px_30px_rgba(3,28,20,0.45)]"
               }`}
             >
               <span className="firefly-pulse grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#34d399] to-[#eab308] text-[#042115]">
@@ -978,18 +883,14 @@ export function BeachHero({
             </div>
           </button>
 
-          <svg
+          {/* Subtle Real Photorealistic Palm Canopy Edge Framing Top-Right Corner */}
+          <img
             ref={palmRightRef}
-            viewBox="0 0 320 260"
-            className="palm-sway-right pointer-events-none absolute -right-10 -top-6 hidden h-56 w-56 scale-x-[-1] opacity-78 drop-shadow-[0_10px_18px_rgba(4,47,46,0.22)] md:block lg:h-64 lg:w-64 will-change-transform"
-            fill="none"
-          >
-            <path d="M-10,12 Q115,34 240,136" stroke="#166534" strokeWidth="4.5" strokeLinecap="round" />
-            <path d="M40,22 C74,56 68,112 38,150 C74,114 96,74 70,30 Z" fill="#15803d" />
-            <path d="M84,36 C122,74 118,136 90,176 C126,138 144,92 114,48 Z" fill="#16a34a" />
-            <path d="M132,58 C168,98 168,152 145,188 C178,154 190,112 162,72 Z" fill="#15803d" />
-            <path d="M96,38 C148,22 204,34 248,68 C202,46 154,42 118,48 Z" fill="#4ade80" opacity="0.78" />
-          </svg>
+            src={aquariumAssets.coconutPalm}
+            alt=""
+            aria-hidden="true"
+            className="palm-sway-right pointer-events-none absolute -right-28 -top-12 hidden h-[44vh] w-[260px] select-none scale-x-[-1] object-contain object-top opacity-85 drop-shadow-[0_10px_20px_rgba(4,47,46,0.22)] md:block lg:-right-24 lg:h-[50vh] lg:w-[300px] will-change-transform"
+          />
 
           {/* Center-Stage Recruiter-Focused Portfolio Hero Content */}
           <div
@@ -1035,7 +936,7 @@ export function BeachHero({
               className="mt-6 flex w-full max-w-md flex-wrap items-center justify-center gap-2.5 sm:mt-8 sm:max-w-none sm:gap-3"
             >
               <a
-                href="#projects"
+                href="#skills"
                 onClick={handleSmoothPlunge}
                 className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#f59e0b] via-[#fbbf24] to-[#fde047] px-6 py-3 text-sm font-bold text-[#05263b] shadow-[0_12px_34px_rgba(245,158,11,0.45)] transition duration-300 hover:-translate-y-0.5 hover:brightness-105 sm:w-auto sm:py-3.5"
               >
@@ -1091,7 +992,7 @@ export function BeachHero({
 
             {/* Bottom Dive Prompt */}
             <motion.a
-              href="#projects"
+              href="#skills"
               onClick={handleSmoothPlunge}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

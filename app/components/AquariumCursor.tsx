@@ -31,12 +31,12 @@ export function AquariumCursor() {
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
-      const isWaterBubble = !!target.closest(".water-bubble");
+      const isExhibit = !!target.closest(".exhibit-tank, .water-bubble");
       const isAwards = !!target.closest(".gallery-card");
       const isInteractive = !!target.closest("a, button, input, textarea, [role='button']");
 
-      if (isWaterBubble) {
-        setCursorText("MỞ BÓNG");
+      if (isExhibit) {
+        setCursorText("XEM DỰ ÁN");
         setIsHovered(true);
       } else if (isAwards) {
         setCursorText("XEM ẢNH");

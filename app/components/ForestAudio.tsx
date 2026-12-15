@@ -407,6 +407,54 @@ class ForestAudioEngine {
     }
   }
 
+  /** Crisp organic rustle when flying through mossy archways & hanging tropical ferns */
+  private lastBrushTs = 0;
+  public playLeafBrush(intensity = 0.75) {
+    if (!this.isRunning() || !this.ctx || !this.sfxGain) return;
+    const nowMs = performance.now();
+    if (nowMs - this.lastBrushTs < 480) return;
+    this.lastBrushTs = nowMs;
+
+    try {
+      const ctx = this.ctx;
+      const now = ctx.currentTime;
+      const dur = 0.42;
+      const buf = ctx.createBuffer(2, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        let prev = 0;
+        for (let i = 0; i < d.length; i++) {
+          const w = Math.random() * 2 - 1;
+          prev = prev * 0.4 + w * 0.6;
+          d[i] = prev;
+        }
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.setValueAtTime(1.8, now);
+      filter.frequency.setValueAtTime(950, now);
+      filter.frequency.exponentialRampToValueAtTime(2200, now + 0.14);
+      filter.frequency.exponentialRampToValueAtTime(780, now + dur);
+
+      const gain = ctx.createGain();
+      const peak = Math.min(0.14, 0.08 + intensity * 0.05);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.sfxGain);
+      src.start(now);
+    } catch {
+      // ignore
+    }
+  }
+
   public destroyTimers() {
     if (this.wildlifeTimer) clearTimeout(this.wildlifeTimer);
     if (this.chimeTimer) clearTimeout(this.chimeTimer);

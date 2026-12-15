@@ -149,6 +149,7 @@ export function DepthCompass({ language }: { language: Language }) {
 export function OceanChamber({
   id,
   imageSrc,
+  foregroundSrc,
   theme,
   intensity = "medium",
   children,
@@ -156,6 +157,7 @@ export function OceanChamber({
 }: {
   id?: string;
   imageSrc: string;
+  foregroundSrc?: string;
   theme: Theme;
   intensity?: "soft" | "medium" | "rich";
   children: ReactNode;
@@ -166,20 +168,21 @@ export function OceanChamber({
     target: sectionRef,
     offset: ["start end", "end start"],
   });
-  const parallaxY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  const parallaxY = useTransform(scrollYProgress, [0, 1], ["-5%", "5%"]);
+  const fgParallaxY = useTransform(scrollYProgress, [0, 1], ["-11%", "11%"]);
 
   const isDark = theme === "dark";
   const imgOpacity = isDark
     ? intensity === "rich"
-      ? "opacity-60"
+      ? "opacity-72"
       : intensity === "medium"
-      ? "opacity-42"
-      : "opacity-32"
+      ? "opacity-56"
+      : "opacity-46"
     : intensity === "rich"
-    ? "opacity-38"
+    ? "opacity-42"
     : intensity === "medium"
-    ? "opacity-24"
-    : "opacity-18";
+    ? "opacity-30"
+    : "opacity-22";
 
   return (
     <section ref={sectionRef} id={id} className={`relative isolate overflow-hidden ${className}`}>
@@ -188,8 +191,8 @@ export function OceanChamber({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         style={{
-          maskImage: "linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)",
+          maskImage: "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
         }}
       >
         <motion.img
@@ -203,11 +206,33 @@ export function OceanChamber({
           className="absolute inset-0"
           style={{
             background: isDark
-              ? "linear-gradient(180deg, rgba(2,22,38,0.68) 0%, rgba(3,25,44,0.42) 50%, rgba(1,14,27,0.72) 100%)"
-              : "linear-gradient(180deg, rgba(226,247,253,0.72) 0%, rgba(206,240,250,0.52) 50%, rgba(196,235,248,0.74) 100%)",
+              ? "linear-gradient(180deg, rgba(2,19,34,0.74) 0%, rgba(3,23,40,0.34) 50%, rgba(2,15,28,0.78) 100%)"
+              : "linear-gradient(180deg, rgba(226,247,253,0.76) 0%, rgba(206,240,250,0.48) 50%, rgba(196,235,248,0.78) 100%)",
           }}
         />
       </div>
+
+      {/* Optional Real Photorealistic Foreground Coral / Kelp Side-Framing Layer (Faster Parallax -> True 3D Depth!) */}
+      {foregroundSrc && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 hidden overflow-hidden md:block"
+          style={{
+            maskImage: "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
+            WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
+          }}
+        >
+          <motion.img
+            src={foregroundSrc}
+            alt=""
+            loading="lazy"
+            style={{ y: fgParallaxY }}
+            className={`h-[120%] w-full -translate-y-[10%] object-cover object-center ${
+              isDark ? "opacity-90" : "opacity-55"
+            }`}
+          />
+        </div>
+      )}
 
       {children}
     </section>
@@ -215,7 +240,7 @@ export function OceanChamber({
 }
 
 /**
- * Luminous Underwater Current Stream connecting consecutive Oceanarium Chambers with Habitat Species Cue.
+ * Clean Museum Depth Horizon Rule connecting consecutive Oceanarium Chambers (no redundant glass pills).
  */
 export function CurrentBridge({
   depthLabel,
@@ -229,21 +254,20 @@ export function CurrentBridge({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none relative z-10 mx-auto flex h-24 w-full max-w-4xl items-center justify-center px-4"
+      className="pointer-events-none relative z-10 mx-auto flex h-16 w-full max-w-6xl items-center gap-4 px-5 sm:h-20 sm:px-8"
     >
-      <div className="absolute inset-y-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-gradient-to-b from-transparent via-[#5eead4]/55 to-transparent" />
-      <div className="aqua-glass relative flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 rounded-full px-4 py-1.5 text-xs shadow-sm">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#2dd4bf] pulse-biolum" />
-        <span className="font-mono text-[11px] font-semibold text-[var(--accent-text)]">{depthLabel}</span>
-        <span className="h-3 w-px bg-[var(--border)]" />
-        <span className="font-medium text-[var(--text)]">{zoneName}</span>
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[var(--border)] to-[var(--border)]" />
+      <div className="flex items-center gap-2.5 whitespace-nowrap font-mono text-[10.5px] tracking-wide">
+        <span className="font-semibold text-[var(--accent-text)]">{depthLabel}</span>
+        <span className="text-[var(--muted)] opacity-50">/</span>
+        <span className="font-sans text-[11.5px] font-medium text-[var(--text)] opacity-85">{zoneName}</span>
         {wildlife && (
-          <>
-            <span className="hidden h-3 w-px bg-[var(--border)] sm:inline-block" />
-            <span className="hidden text-[11px] text-[var(--muted)] sm:inline">{wildlife}</span>
-          </>
+          <span className="hidden text-[10.5px] text-[var(--muted)] opacity-75 md:inline">
+            · {wildlife}
+          </span>
         )}
       </div>
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[var(--border)] to-[var(--border)]" />
     </div>
   );
 }

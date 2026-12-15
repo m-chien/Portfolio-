@@ -2,16 +2,12 @@
 
 import Image from "next/image";
 import {
-  Check,
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  Compass,
-  Droplets,
   ExternalLink,
   Github,
-  Sparkles,
-  Trophy,
-  Waves,
+  Maximize2,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -32,51 +28,82 @@ import { OceanChamber } from "./OceanConnector";
 
 type ProjectKey = (typeof projectKeys)[number];
 
-const BUBBLE_DROPLETS = Array.from({ length: 14 }, (_, i) => {
-  const angle = (i / 14) * Math.PI * 2 + (i % 2 === 0 ? 0.1 : -0.1);
-  const dist = 115 + (i % 3) * 34;
-  return {
-    x: Math.cos(angle) * dist,
-    y: Math.sin(angle) * dist,
-    size: 5 + (i % 4) * 3.5,
-  };
-});
+/**
+ * Warm, personal first-person diver's notes so each project reads like a real human engineer
+ * sharing what they actually built — never stiff AI-generated card blurbs!
+ */
+const PERSONAL_NOTES: Record<Language, Record<ProjectKey, { depth: string; note: string; highlight: string }>> = {
+  vi: {
+    signsound: {
+      depth: "-45m",
+      highlight: "Giải Nhất SURF 2026 · CYE Junior Vietnam 2026",
+      note: "Dự án mình đặt nhiều tâm huyết nhất — cùng đồng đội kết nối kính AR thông minh với phòng họp video AI để người khiếm thính có thể trò chuyện tự nhiên hơn.",
+    },
+    cinema: {
+      depth: "-68m",
+      highlight: "Sản phẩm web đặt vé trọn luồng",
+      note: "Một rạp chiếu phim thu nhỏ trên web mình làm từ khâu chọn suất, chọn ghế đến quản lý — tập trung để người dùng thao tác nhanh và không bị rối mắt.",
+    },
+    plants: {
+      depth: "-84m",
+      highlight: "Dự án nhóm Full-stack",
+      note: "Làm cùng team từ giao diện Next.js đến API Java Spring Boot và SQL Server — bài tập lớn giúp mình hiểu rõ cách phối hợp giữa frontend và backend thực tế.",
+    },
+    sports: {
+      depth: "-102m",
+      highlight: "Giao diện bán lẻ năng động",
+      note: "Cửa hàng đồ thể thao responsive với nhịp điệu màu sắc khỏe khoắn, lọc sản phẩm nhanh và gọn gàng trên cả máy tính lẫn điện thoại.",
+    },
+    connect: {
+      depth: "-118m",
+      highlight: "Nhắn tin & gọi video thời gian thực",
+      note: "Tự tay dựng hệ thống chat thời gian thực bằng Spring Boot, WebSocket/STOMP, xác thực JWT, caching Redis và lưu tệp đính kèm qua MinIO.",
+    },
+    analyst: {
+      depth: "-135m",
+      highlight: "SaaS AI · Đang chạy thực tế trên Vercel",
+      note: "Ứng dụng SaaS tích hợp Cloudflare Workers AI giúp bóc tách tài liệu thô thành yêu cầu, User Stories và cảnh báo xung đột — quản lý luồng duyệt bằng Zustand.",
+    },
+  },
+  en: {
+    signsound: {
+      depth: "-45m",
+      highlight: "SURF 2026 First Prize · CYE Junior Vietnam 2026",
+      note: "The project closest to my heart — built with my team to pair AR smart glasses with AI video meetings so deaf and hard-of-hearing people can converse naturally.",
+    },
+    cinema: {
+      depth: "-68m",
+      highlight: "End-to-end cinema booking flow",
+      note: "A complete web cinema experience crafted from movie discovery and seat picking to reservation management, focused on effortless flow.",
+    },
+    plants: {
+      depth: "-84m",
+      highlight: "Full-stack team collaboration",
+      note: "Built alongside teammates across Next.js frontend, Java Spring Boot APIs, and SQL Server — where I sharpened real full-stack teamwork.",
+    },
+    sports: {
+      depth: "-102m",
+      highlight: "Responsive retail storefront",
+      note: "An energetic sports storefront designed around crisp navigation, quick discovery, and comfortable browsing on any screen size.",
+    },
+    connect: {
+      depth: "-118m",
+      highlight: "Real-time chat & video calls",
+      note: "Engineered from scratch with Spring Boot, WebSocket/STOMP, JWT Access/Refresh auth, Redis token caching, and MinIO attachment storage.",
+    },
+    analyst: {
+      depth: "-135m",
+      highlight: "Live AI SaaS on Vercel",
+      note: "A SaaS workspace integrating Cloudflare Workers AI to turn raw specs into structured requirements, user stories, and risk alerts with a Zustand review flow.",
+    },
+  },
+};
 
 /**
- * Radial water-droplet burst + concentric water ripple rings when a project bubble pops!
+ * Chamber 01: Open-Water Diving Logbook & Living Ocean Viewport (#projects)
+ * Zero card grid, zero boxy AI rectangles — projects live directly on open ocean water as a
+ * tactile diving depth ledger paired with one luminous, gently shimmering underwater viewing window.
  */
-function PopBurstOverlay() {
-  return (
-    <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center overflow-visible">
-      {/* Expanding shockwave water rings */}
-      <motion.span
-        initial={{ scale: 0.75, opacity: 0.95 }}
-        animate={{ scale: 1.85, opacity: 0 }}
-        transition={{ duration: 0.45, ease: "easeOut" }}
-        className="absolute h-full w-full rounded-full border-2 border-[#99f6e4]"
-      />
-      <motion.span
-        initial={{ scale: 0.6, opacity: 0.8 }}
-        animate={{ scale: 1.5, opacity: 0 }}
-        transition={{ duration: 0.38, delay: 0.05, ease: "easeOut" }}
-        className="absolute h-full w-full rounded-full border border-[#38bdf8]"
-      />
-
-      {/* Sparkling flying water droplets */}
-      {BUBBLE_DROPLETS.map((d, idx) => (
-        <motion.span
-          key={idx}
-          initial={{ x: 0, y: 0, scale: 1.1, opacity: 1 }}
-          animate={{ x: d.x, y: d.y, scale: 0.25, opacity: 0 }}
-          transition={{ duration: 0.46, ease: [0.16, 1, 0.3, 1] }}
-          style={{ width: d.size, height: d.size }}
-          className="absolute rounded-full border border-white/80 bg-gradient-to-br from-[#f0fdfa] via-[#5eead4] to-[#38bdf8] shadow-[0_0_12px_rgba(94,234,212,0.85)]"
-        />
-      ))}
-    </div>
-  );
-}
-
 export function ProjectBubbles({
   language,
   theme,
@@ -90,130 +117,96 @@ export function ProjectBubbles({
 }) {
   const t = copy[language];
   const isVi = language === "vi";
+  const isDark = theme === "dark";
   const [filter, setFilter] = useState<"all" | "ai" | "fullstack" | "product">("all");
-  const [poppingKey, setPoppingKey] = useState<ProjectKey | null>(null);
-  const [openedKey, setOpenedKey] = useState<ProjectKey | null>(null);
+  const [selectedKey, setSelectedKey] = useState<ProjectKey>("signsound");
+  const [lightboxKey, setLightboxKey] = useState<ProjectKey | null>(null);
 
   const filters = projectFilters[language];
   const visibleKeys =
     filter === "all" ? [...projectKeys] : projectKeys.filter((k) => projectMeta[k].category === filter);
 
-  const skillMatrixButtons = [
-    { key: "Java", label: "Java / Spring" },
-    { key: "Next.js", label: "Next.js / React" },
-    { key: "Python", label: "Python AI" },
-    { key: "SQL Server", label: "SQL & DB" },
-    { key: "Assistive AI", label: "Assistive AI & AR" },
-    { key: "WebSockets", label: "WebSockets" },
-  ];
-
-  // Bubble sizing & buoyant organic stagger offsets (breaks away from rigid rectangular grids!)
-  const bubbleSpecs: Record<
-    ProjectKey,
-    { sizeClass: string; offsetClass: string; bobClass: string; delay: string }
-  > = {
-    signsound: {
-      sizeClass: "h-[248px] w-[248px] sm:h-[330px] sm:w-[330px]",
-      offsetClass: "lg:mt-0",
-      bobClass: "bob-a",
-      delay: "0s",
-    },
-    cinema: {
-      sizeClass: "h-[214px] w-[214px] sm:h-[260px] sm:w-[260px]",
-      offsetClass: "lg:mt-16",
-      bobClass: "bob-b",
-      delay: "0.9s",
-    },
-    plants: {
-      sizeClass: "h-[212px] w-[212px] sm:h-[255px] sm:w-[255px]",
-      offsetClass: "lg:mt-8",
-      bobClass: "bob-a",
-      delay: "1.7s",
-    },
-    sports: {
-      sizeClass: "h-[206px] w-[206px] sm:h-[245px] sm:w-[245px]",
-      offsetClass: "lg:mt-4",
-      bobClass: "bob-b",
-      delay: "0.4s",
-    },
-    connect: {
-      sizeClass: "h-[214px] w-[214px] sm:h-[262px] sm:w-[262px]",
-      offsetClass: "lg:-mt-6",
-      bobClass: "bob-a",
-      delay: "1.3s",
-    },
-    analyst: {
-      sizeClass: "h-[212px] w-[212px] sm:h-[258px] sm:w-[258px]",
-      offsetClass: "lg:mt-10",
-      bobClass: "bob-b",
-      delay: "2.1s",
-    },
-  };
-
-  const handlePopBubble = (key: ProjectKey) => {
-    oceanAudio.playBubblePop();
-    setPoppingKey(key);
-    window.setTimeout(() => {
-      setOpenedKey(key);
-      setPoppingKey(null);
-    }, 290);
-  };
-
-  // Keyboard navigation inside popped project chamber
+  // Keep selectedKey valid when switching category filters
   useEffect(() => {
-    if (!openedKey) return;
+    if (!visibleKeys.includes(selectedKey) && visibleKeys.length > 0) {
+      setSelectedKey(visibleKeys[0]);
+    }
+  }, [visibleKeys, selectedKey]);
+
+  // Automatically bring the first matching project into the live ocean viewport when a skill is clicked!
+  useEffect(() => {
+    if (!activeSkill) return;
+    const match = visibleKeys.find((k) => doesSkillMatch(activeSkill, projectMeta[k].stack));
+    if (match) {
+      setSelectedKey(match);
+    }
+  }, [activeSkill, visibleKeys]);
+
+  // Keyboard navigation in fullscreen inspection view
+  useEffect(() => {
+    if (!lightboxKey) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenedKey(null);
+      if (e.key === "Escape") setLightboxKey(null);
       if (e.key === "ArrowRight") {
-        const idx = visibleKeys.indexOf(openedKey);
+        const idx = visibleKeys.indexOf(lightboxKey);
         const next = visibleKeys[(idx + 1) % visibleKeys.length];
         oceanAudio.playPearlChime();
-        setOpenedKey(next);
+        setLightboxKey(next);
+        setSelectedKey(next);
       }
       if (e.key === "ArrowLeft") {
-        const idx = visibleKeys.indexOf(openedKey);
+        const idx = visibleKeys.indexOf(lightboxKey);
         const prev = visibleKeys[(idx - 1 + visibleKeys.length) % visibleKeys.length];
         oceanAudio.playPearlChime();
-        setOpenedKey(prev);
+        setLightboxKey(prev);
+        setSelectedKey(prev);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [openedKey, visibleKeys]);
+  }, [lightboxKey, visibleKeys]);
 
-  const openedIndex = openedKey ? projectKeys.indexOf(openedKey) : -1;
-  const openedProject = openedIndex >= 0 ? t.projects[openedIndex] : null;
-  const openedMeta = openedKey ? projectMeta[openedKey] : null;
+  const activeOrigIdx = projectKeys.indexOf(selectedKey);
+  const activeProject = t.projects[activeOrigIdx] ?? t.projects[0];
+  const activeMeta = projectMeta[selectedKey];
+  const activePersonal = PERSONAL_NOTES[language][selectedKey];
+  const activeVisibleIdx = Math.max(0, visibleKeys.indexOf(selectedKey));
+  const depthPercent =
+    visibleKeys.length > 1 ? (activeVisibleIdx / (visibleKeys.length - 1)) * 100 : 0;
+
+  const lightboxOrigIdx = lightboxKey ? projectKeys.indexOf(lightboxKey) : -1;
+  const lightboxProject = lightboxOrigIdx >= 0 ? t.projects[lightboxOrigIdx] : null;
+  const lightboxMeta = lightboxKey ? projectMeta[lightboxKey] : null;
+  const lightboxPersonal = lightboxKey ? PERSONAL_NOTES[language][lightboxKey] : null;
+
+  const selectProject = (key: ProjectKey, playSound = false) => {
+    if (key !== selectedKey) {
+      if (playSound) oceanAudio.playPearlChime();
+      setSelectedKey(key);
+    }
+  };
 
   return (
     <OceanChamber id="projects" imageSrc={aquariumAssets.coralGallery} theme={theme} intensity="medium">
-      <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-7 sm:py-20 lg:px-10 lg:py-28">
-        {/* Clean Floating Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.7 }}
-          className="mx-auto max-w-3xl text-center"
-        >
-          <span className="aqua-badge inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-xs font-medium">
-            <Compass size={13} />
-            {t.selectedZone}
-          </span>
-          <h2 className="font-display mt-4 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl">
-            {isVi ? "Bong bóng nước" : "Floating bubbles of"}{" "}
-            <span className="aqua-headline italic">{isVi ? "dự án sống động." : "living projects."}</span>
-          </h2>
-          <p className="muted mx-auto mt-3.5 max-w-xl text-sm leading-relaxed sm:text-base">
-            {isVi
-              ? "Mỗi dự án lơ lửng trong một bong bóng nước lớn — chạm vào bất kỳ bong bóng nào để làm vỡ và khám phá toàn bộ câu chuyện bên trong."
-              : "Each project floats inside a translucent water bubble — click any bubble to pop it open and explore its full story."}
-          </p>
-        </motion.div>
+      <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-7 sm:py-24 lg:px-10 lg:py-28">
+        {/* Quiet, Human Editorial Header Floating Directly on Open Water */}
+        <div className="flex flex-col justify-between gap-6 pb-8 lg:flex-row lg:items-end">
+          <div className="max-w-xl">
+            <p className="font-mono text-[11px] tracking-[0.22em] text-[var(--accent-text)]">
+              {isVi ? "-45m đến -135m · Nhật ký lặn dự án" : "-45m to -135m · Diving Project Logbook"}
+            </p>
+            <h2 className="font-display mt-2.5 text-3xl font-bold tracking-tight text-[var(--text)] sm:text-5xl">
+              {isVi ? "Những sản phẩm mình đã làm." : "Things I’ve built."}
+            </h2>
+            <p className="muted mt-2.5 text-sm leading-relaxed">
+              {isVi
+                ? "Lướt qua từng độ sâu bên trái để nhìn vào cửa sổ nước bên phải — chạm để phóng to giao diện thực tế."
+                : "Glide down each depth entry to shift the underwater viewing window — click the frame to inspect full-screen."}
+            </p>
+          </div>
 
-        {/* Streamlined Floating Skill & Filter Pills (open water, zero heavy card box) */}
-        <div className="mt-9 flex flex-col items-center gap-3">
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          {/* Simple Text Category Tabs (No Pill Clutter) */}
+          <div className="flex flex-wrap items-center gap-5">
             {filters.map((f) => {
               const isActive = filter === f.key;
               return (
@@ -225,361 +218,444 @@ export function ProjectBubbles({
                     oceanAudio.playPearlChime();
                     setFilter(f.key as typeof filter);
                   }}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold backdrop-blur-md transition-all ${
+                  className={`relative pb-1.5 text-xs font-semibold transition sm:text-sm ${
                     isActive
-                      ? "bg-gradient-to-r from-[#2dd4bf] to-[#38bdf8] text-[#03202e] shadow-[0_6px_22px_rgba(45,212,191,0.4)]"
-                      : "aqua-pill muted hover:text-[var(--text)]"
+                      ? "text-[var(--text)]"
+                      : "text-[var(--muted)] hover:text-[var(--text)]"
                   }`}
                 >
                   {f.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="tideCategoryUnderline"
+                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#6ee7d8]"
+                    />
+                  )}
                 </button>
               );
             })}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            <span className="mr-1 flex items-center gap-1 text-[11px] font-medium text-[var(--accent-text)]">
-              <Waves size={12} />
-              {isVi ? "Soi kỹ năng:" : "Skill highlight:"}
-            </span>
-            {skillMatrixButtons.map((item) => {
-              const isSelected = activeSkill && doesSkillMatch(activeSkill, [item.key]);
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  data-ocean-sfx="custom"
-                  onClick={() => {
-                    oceanAudio.playPearlChime();
-                    onToggleSkill(item.key);
-                  }}
-                  className={`rounded-full px-3 py-1 text-[11px] font-semibold backdrop-blur-md transition-all ${
-                    isSelected
-                      ? "bg-[#2dd4bf] text-[#03202e] shadow-[0_0_18px_rgba(45,212,191,0.65)] scale-105 font-bold"
-                      : "aqua-pill muted hover:text-[var(--text)] hover:bg-[#2dd4bf]/15"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-            {activeSkill && (
-              <button
-                type="button"
-                onClick={() => onToggleSkill(null)}
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-text)] hover:underline"
-              >
-                <X size={12} />
-                {isVi ? "Bỏ lọc" : "Clear"}
-              </button>
-            )}
           </div>
         </div>
 
-        {/* GIANT FLOATING WATER BUBBLE CONSTELLATION */}
-        <div className="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-12 sm:gap-x-12 lg:gap-x-14 lg:gap-y-10">
-          {visibleKeys.map((key, idx) => {
-            const origIdx = projectKeys.indexOf(key);
-            const project = t.projects[origIdx];
-            const meta = projectMeta[key];
-            const spec = bubbleSpecs[key];
-            const isMatched = activeSkill ? doesSkillMatch(activeSkill, meta.stack) : false;
-            const isDimmed = activeSkill ? !isMatched : false;
-            const isPopping = poppingKey === key;
-            const isFlagship = key === "signsound";
+        {/* Active Skill Filter Notice (Only Appears When Filtering from #skills or a Tag!) */}
+        {activeSkill && (
+          <div className="mb-6 flex flex-wrap items-center gap-3 text-xs">
+            <span className="h-2 w-2 rounded-full bg-[#6ee7d8] pulse-biolum" />
+            <span className="text-[var(--muted)]">
+              {isVi ? "Đang làm nổi bật dự án dùng" : "Highlighting projects built with"}{" "}
+              <strong className="font-semibold text-[var(--accent-text)]">{activeSkill}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => onToggleSkill(null)}
+              className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--accent-text)] underline-offset-4 hover:underline"
+            >
+              <X size={12} />
+              <span>{isVi ? "Hiện tất cả" : "Show all"}</span>
+            </button>
+          </div>
+        )}
 
-            return (
-              <motion.div
-                key={key}
-                initial={{ opacity: 0, scale: 0.82, y: 30 }}
-                whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.75, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className={`relative flex flex-col items-center ${spec.offsetClass}`}
-              >
-                {/* Buoyant floating wrapper */}
-                <div
-                  className={`relative ${spec.bobClass}`}
-                  style={{ animationDelay: spec.delay }}
-                >
-                  {/* Orbiting tiny satellite bubbles for organic underwater life */}
-                  <span className="pointer-events-none absolute -right-3 top-8 h-4 w-4 rounded-full border border-[#a5f3fc]/60 bg-white/15 shadow-[inset_1px_1px_4px_rgba(255,255,255,0.65)]" />
-                  <span className="pointer-events-none absolute -left-2 bottom-12 h-2.5 w-2.5 rounded-full border border-[#99f6e4]/55 bg-[#5eead4]/20" />
-                  {isFlagship && (
-                    <span className="pointer-events-none absolute -inset-3 rounded-full border border-dashed border-[#5eead4]/30 animate-[spin_28s_linear_infinite]" />
-                  )}
+        {/* === MAIN OPEN-WATER SPLIT STAGE (ZERO CARD GRID!) === */}
+        <div className="grid items-start gap-10 lg:grid-cols-[0.46fr_0.54fr] lg:gap-14">
+          {/* LEFT: FRAMELESS DIVING DEPTH LEDGER (Sits directly on open water so turtle & manta stay visible!) */}
+          <div className="relative pl-5 sm:pl-6">
+            {/* Delicate Vertical Diving Depth Line with Live Floating Buoy Marker */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-4 left-0 top-4 w-px bg-gradient-to-b from-[#6ee7d8]/65 via-[#38bdf8]/30 to-transparent"
+            >
+              <span
+                className="absolute -left-[3.5px] h-2 w-2 rounded-full bg-[#6ee7d8] shadow-[0_0_12px_rgba(110,231,216,0.95)] transition-all duration-500 ease-out"
+                style={{ top: `calc(${depthPercent}% - 4px)` }}
+              />
+            </div>
 
-                  {/* Popping Burst Water Droplets */}
-                  {isPopping && <PopBurstOverlay />}
+            <div className="divide-y divide-[var(--border)]/70">
+              {visibleKeys.map((key, idx) => {
+                const origIdx = projectKeys.indexOf(key);
+                const project = t.projects[origIdx];
+                const meta = projectMeta[key];
+                const personal = PERSONAL_NOTES[language][key];
+                const isSelected = key === selectedKey;
+                const isSkillMatched = activeSkill ? doesSkillMatch(activeSkill, meta.stack) : false;
+                const isDimmed = Boolean(activeSkill && !isSkillMatched);
 
-                  {/* Interactive Giant Water Bubble */}
-                  <motion.button
-                    type="button"
-                    data-ocean-sfx="custom"
-                    onMouseEnter={() => oceanAudio.playBubbleHover()}
-                    onClick={() => handlePopBubble(key)}
-                    animate={
-                      isPopping
-                        ? { scale: 1.24, opacity: 0, filter: "blur(6px)" }
-                        : { scale: isMatched ? 1.06 : 1, opacity: isDimmed ? 0.32 : 1, filter: "blur(0px)" }
-                    }
-                    whileHover={{ scale: 1.07 }}
-                    whileTap={{ scale: 0.94 }}
-                    transition={{ duration: isPopping ? 0.28 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className={`water-bubble group relative flex flex-col items-center justify-end overflow-hidden text-center cursor-pointer ${spec.sizeClass} ${
-                      isMatched
-                        ? "!border-[#5eead4] ring-4 ring-[#2dd4bf]/45 !shadow-[0_0_65px_rgba(45,212,191,0.58)]"
-                        : ""
-                    }`}
+                return (
+                  <div
+                    key={key}
+                    onMouseEnter={() => selectProject(key, false)}
+                    className={`transition-opacity duration-300 ${isDimmed ? "opacity-35" : "opacity-100"}`}
                   >
-                    {/* Project Screenshot Submerged Inside the Bubble */}
-                    <div className="absolute inset-[7px] overflow-hidden rounded-full">
-                      <Image
-                        src={media.projects[key]}
-                        alt={project.name}
-                        fill
-                        sizes="(max-width: 768px) 280px, 340px"
-                        className="object-cover transition duration-700 group-hover:scale-110"
-                      />
-                      {/* Spherical Water Curvature & Readability Shade */}
-                      <div
-                        className="absolute inset-0 transition-opacity duration-300"
-                        style={{
-                          background:
-                            "radial-gradient(circle at 32% 24%, rgba(165,243,252,0.12) 0%, rgba(3,28,48,0.22) 52%, rgba(2,18,34,0.88) 100%)",
-                        }}
-                      />
-                    </div>
+                    <button
+                      type="button"
+                      data-ocean-sfx="custom"
+                      onClick={() => selectProject(key, true)}
+                      className="group flex w-full items-baseline justify-between gap-4 py-4 text-left cursor-pointer sm:py-5"
+                    >
+                      <div className="flex min-w-0 items-baseline gap-3.5 sm:gap-4">
+                        <span
+                          className={`w-11 shrink-0 font-mono text-[11px] transition-colors ${
+                            isSelected
+                              ? "font-semibold text-[var(--accent-text)]"
+                              : "text-[var(--muted)] opacity-65 group-hover:opacity-100"
+                          }`}
+                        >
+                          {personal.depth}
+                        </span>
+                        <div className="min-w-0">
+                          <h3
+                            className={`font-display truncate text-xl tracking-tight transition-all duration-300 sm:text-2xl ${
+                              isSelected
+                                ? "translate-x-1 font-bold text-[var(--text)]"
+                                : "font-medium text-[var(--text)]/70 group-hover:translate-x-1 group-hover:text-[var(--text)]"
+                            }`}
+                          >
+                            {project.name}
+                          </h3>
+                          <p
+                            className={`mt-0.5 text-xs transition-colors ${
+                              isSelected
+                                ? "text-[var(--accent-text)]"
+                                : "text-[var(--muted)] opacity-70"
+                            }`}
+                          >
+                            {personal.highlight}
+                          </p>
+                        </div>
+                      </div>
 
-                    {/* Glossy 3D Bubble Reflection & Caustic Rim */}
-                    <span className="bubble-gloss z-20" />
-                    <span className="bubble-caustic-rim z-20" />
-
-                    {/* Top Floating Status Pill inside Bubble */}
-                    <div className="absolute top-5 z-20 flex items-center gap-1.5 rounded-full border border-white/25 bg-[#02192b]/65 px-3 py-0.5 text-[10px] font-semibold text-[#ccfbf1] backdrop-blur-md">
-                      {isMatched ? (
-                        <>
-                          <Check size={11} className="text-[#2dd4bf]" strokeWidth={3} />
-                          <span className="text-[#5eead4]">{activeSkill}</span>
-                        </>
-                      ) : isFlagship ? (
-                        <>
-                          <Sparkles size={11} className="text-[#5eead4]" />
-                          <span>SURF 1st Prize</span>
-                        </>
-                      ) : key === "analyst" ? (
-                        <>
-                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2dd4bf]" />
-                          <span>Live Demo</span>
-                        </>
-                      ) : (
-                        <span>{project.badge}</span>
-                      )}
-                    </div>
-
-                    {/* Bottom Curved Water Caption inside Bubble */}
-                    <div className="relative z-20 w-full px-6 pb-6 pt-10">
-                      <h3 className="font-display text-xl font-semibold leading-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] sm:text-2xl">
-                        {project.name}
-                      </h3>
-                      <p className="mt-1 text-[11px] font-medium text-[#99f6e4]/90 line-clamp-1">
-                        {project.type}
-                      </p>
-                      <span className="mt-2.5 inline-flex items-center gap-1 rounded-full border border-[#5eead4]/45 bg-[#042c44]/75 px-3 py-1 text-[10px] font-semibold text-[#ccfbf1] opacity-90 backdrop-blur-md transition group-hover:bg-[#2dd4bf] group-hover:text-[#03202e] group-hover:opacity-100">
-                        <Droplets size={11} />
-                        {isVi ? "Chạm để mở bong bóng" : "Pop bubble to explore"}
-                      </span>
-                    </div>
-                  </motion.button>
-                </div>
-
-                {/* Subtle Stack Bubbles Floating Below Each Giant Bubble */}
-                <div className="mt-3.5 flex flex-wrap justify-center gap-1.5">
-                  {meta.stack.slice(0, 3).map((tag) => {
-                    const matchedTag = activeSkill && doesSkillMatch(activeSkill, [tag]);
-                    return (
-                      <button
-                        key={tag}
-                        type="button"
-                        data-ocean-sfx="custom"
-                        onClick={() => {
-                          oceanAudio.playPearlChime();
-                          onToggleSkill(tag);
-                        }}
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium backdrop-blur-md transition ${
-                          matchedTag
-                            ? "bg-[#2dd4bf] text-[#03202e] font-bold shadow-[0_0_12px_rgba(45,212,191,0.75)]"
-                            : "aqua-pill muted hover:text-[var(--text)]"
+                      <span
+                        className={`shrink-0 font-mono text-[11px] transition-all ${
+                          isSelected
+                            ? "text-[var(--accent-text)] opacity-100"
+                            : isSkillMatched
+                            ? "text-[#6ee7d8] opacity-90"
+                            : "text-[var(--muted)] opacity-40 group-hover:opacity-85"
                         }`}
                       >
-                        {tag}
-                      </button>
-                    );
-                  })}
+                        0{idx + 1}
+                      </span>
+                    </button>
+
+                    {/* Warm Human Note Expands Naturally Right Under the Active Depth Entry */}
+                    <AnimatePresence initial={false}>
+                      {isSelected && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                          className="overflow-hidden"
+                        >
+                          <div className="pb-5 pl-[3.6rem] pr-2 sm:pl-[3.85rem]">
+                            <p className="text-sm leading-relaxed text-[var(--muted)]">
+                              {personal.note}
+                            </p>
+
+                            {/* Mobile Inline Preview Image so Phone Users See It Immediately Right Under the Note! */}
+                            <button
+                              type="button"
+                              data-ocean-sfx="custom"
+                              onClick={() => {
+                                oceanAudio.playPearlChime();
+                                setLightboxKey(key);
+                              }}
+                              className="relative mt-4 block aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#021422] lg:hidden"
+                            >
+                              <Image
+                                src={media.projects[key]}
+                                alt={project.name}
+                                fill
+                                sizes="92vw"
+                                className="object-cover"
+                              />
+                              <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[#021728]/80 px-2.5 py-1 font-mono text-[10px] text-white">
+                                <Maximize2 size={10} />
+                                {isVi ? "Phóng to" : "Expand"}
+                              </span>
+                            </button>
+
+                            {/* Quiet Inline Tech Mentions & Direct Links */}
+                            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
+                              {meta.stack.map((tech, tIdx) => {
+                                const matchedTag = activeSkill && doesSkillMatch(activeSkill, [tech]);
+                                return (
+                                  <button
+                                    key={tech}
+                                    type="button"
+                                    data-ocean-sfx="custom"
+                                    onClick={() => {
+                                      oceanAudio.playPearlChime();
+                                      onToggleSkill(tech);
+                                    }}
+                                    className={`font-mono text-[11px] transition cursor-pointer ${
+                                      matchedTag
+                                        ? "font-bold text-[var(--accent-text)] underline underline-offset-4"
+                                        : "text-[var(--muted)] hover:text-[var(--text)]"
+                                    }`}
+                                  >
+                                    {tech}
+                                    {tIdx < meta.stack.length - 1 ? " ·" : ""}
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            {meta.links.length > 0 && (
+                              <div className="mt-3.5 flex flex-wrap items-center gap-4 text-xs font-semibold">
+                                {meta.links.map((link) => (
+                                  <a
+                                    key={link.href}
+                                    href={link.href}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1.5 text-[var(--accent-text)] transition hover:underline underline-offset-4"
+                                  >
+                                    {link.kind === "github" ? <Github size={13} /> : <ExternalLink size={13} />}
+                                    <span>{link.label}</span>
+                                    <ArrowUpRight size={12} />
+                                  </a>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* RIGHT (Desktop Sticky): ONE LIVING UNDERWATER VIEWING WINDOW FLOATING DIRECTLY IN THE OCEAN */}
+          <div className="hidden lg:sticky lg:top-28 lg:block">
+            <div className="relative">
+              {/* Soft Deep-Water Specular Glow Behind Window (Blends Naturally Into Ocean!) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-6 -z-10 rounded-[3rem] opacity-45 blur-3xl"
+                style={{
+                  background: isDark
+                    ? "radial-gradient(circle at 45% 40%, rgba(45,212,191,0.22), rgba(14,165,233,0.08) 55%, transparent 78%)"
+                    : "radial-gradient(circle at 45% 40%, rgba(14,165,233,0.18), transparent 72%)",
+                }}
+              />
+
+              {/* Sculpted Curved Ocean Viewing Pane (NO heavy SaaS dark wrapper card!) */}
+              <button
+                type="button"
+                data-ocean-sfx="custom"
+                onClick={() => {
+                  oceanAudio.playPearlChime();
+                  setLightboxKey(selectedKey);
+                }}
+                className="exhibit-tank group relative block aspect-[16/11] w-full overflow-hidden rounded-[2rem] border border-white/20 bg-[#021524] shadow-[0_28px_80px_rgba(1,14,28,0.55)] cursor-pointer text-left"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={selectedKey}
+                    initial={{ opacity: 0, scale: 1.04 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.985 }}
+                    transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative h-full w-full"
+                  >
+                    <Image
+                      src={media.projects[selectedKey]}
+                      alt={activeProject.name}
+                      fill
+                      sizes="52vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Gentle Animated Underwater Caustic Light Sheen Across Upper Acrylic Glass */}
+                <div
+                  aria-hidden="true"
+                  className="ocean-caustic-sheen pointer-events-none absolute -left-1/4 -top-1/3 h-2/3 w-[140%]"
+                  style={{
+                    background:
+                      "linear-gradient(115deg, transparent 22%, rgba(186,238,255,0.18) 46%, rgba(110,231,216,0.09) 56%, transparent 78%)",
+                  }}
+                />
+
+                {/* Subtle Bottom Ocean Vignette for Floating Depth Stamp */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#021424]/85 via-[#021424]/25 to-transparent"
+                />
+
+                {/* Minimal Floating Waterline Caption Inside Glass Edge */}
+                <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-3">
+                  <div>
+                    <p className="font-mono text-[10.5px] tracking-wider text-[#99f6e4]">
+                      {activePersonal.depth} · {isVi ? activeMeta.depthTag.split("·")[1]?.trim() : activeMeta.depthTagEn.split("·")[1]?.trim()}
+                    </p>
+                    <p className="font-display text-lg font-bold text-white drop-shadow">
+                      {activeProject.name}
+                    </p>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#02182a]/70 px-3 py-1 font-mono text-[10.5px] text-white backdrop-blur-sm transition group-hover:border-[#6ee7d8] group-hover:text-[#99f6e4]">
+                    <Maximize2 size={11} />
+                    <span>{isVi ? "Xem toàn cảnh" : "Full view"}</span>
+                  </span>
                 </div>
-              </motion.div>
-            );
-          })}
+              </button>
+
+              {/* Subtle Quick Prev/Next Diving Stepper Floating Cleanly Below Window */}
+              <div className="mt-4 flex items-center justify-between px-1">
+                <span className="font-mono text-[11px] text-[var(--muted)]">
+                  0{activeVisibleIdx + 1} / 0{visibleKeys.length} · {activeProject.type}
+                </span>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-ocean-sfx="custom"
+                    onClick={() => {
+                      const prev = visibleKeys[(activeVisibleIdx - 1 + visibleKeys.length) % visibleKeys.length];
+                      selectProject(prev, true);
+                    }}
+                    aria-label={isVi ? "Dự án trước" : "Previous project"}
+                    className="aqua-control grid h-8 w-8 place-items-center rounded-full"
+                  >
+                    <ChevronLeft size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    data-ocean-sfx="custom"
+                    onClick={() => {
+                      const next = visibleKeys[(activeVisibleIdx + 1) % visibleKeys.length];
+                      selectProject(next, true);
+                    }}
+                    aria-label={isVi ? "Dự án tiếp theo" : "Next project"}
+                    className="aqua-control grid h-8 w-8 place-items-center rounded-full"
+                  >
+                    <ChevronRight size={15} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* POPPED CRYSTAL WATER-PORTAL SHOWCASE MODAL */}
+      {/* FULL-SCREEN UNDERWATER INSPECTION VIEW */}
       <AnimatePresence>
-        {openedKey && openedProject && openedMeta && (
+        {lightboxKey && lightboxProject && lightboxMeta && lightboxPersonal && (
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label={openedProject.name}
+            aria-label={lightboxProject.name}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setOpenedKey(null)}
-            className="fixed inset-0 z-[150] flex items-center justify-center bg-[#010e1c]/82 p-4 backdrop-blur-xl sm:p-6"
+            onClick={() => setLightboxKey(null)}
+            className="fixed inset-0 z-[150] flex items-center justify-center bg-[#010d19]/88 p-4 backdrop-blur-md sm:p-6"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.72, borderRadius: "50%" }}
-              animate={{ opacity: 1, scale: 1, borderRadius: "2.25rem" }}
-              exit={{ opacity: 0, scale: 0.85 }}
-              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="aqua-glass-strong relative max-h-[90vh] w-full max-w-4xl overflow-y-auto border-[#5eead4]/40 p-5 shadow-[0_32px_100px_rgba(0,12,24,0.8),0_0_60px_rgba(45,212,191,0.22)] sm:p-8"
+              className={`relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-[1.75rem] border border-white/15 p-5 shadow-2xl sm:p-8 ${
+                isDark ? "bg-[#031a2b]/96 text-white" : "bg-[#f4fcff]/98 text-[#062838]"
+              }`}
             >
-              {/* Top Controls Bar */}
-              <div className="mb-5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="aqua-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-semibold">
-                    <Sparkles size={12} />
-                    {openedProject.badge}
-                  </span>
-                  <span className="hidden rounded-full border border-[var(--border)] bg-[var(--soft)] px-3 py-1 font-mono text-[10px] text-[var(--muted)] sm:inline-block">
-                    {isVi ? openedMeta.depthTag : openedMeta.depthTagEn}
-                  </span>
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                  <span className="font-semibold text-[var(--accent-text)]">{lightboxPersonal.depth}</span>
+                  <span className="opacity-45">/</span>
+                  <span className="text-[var(--muted)]">{lightboxPersonal.highlight}</span>
                 </div>
-
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     data-ocean-sfx="custom"
                     onClick={() => {
-                      const idx = visibleKeys.indexOf(openedKey);
+                      const idx = visibleKeys.indexOf(lightboxKey);
                       const prev = visibleKeys[(idx - 1 + visibleKeys.length) % visibleKeys.length];
                       oceanAudio.playPearlChime();
-                      setOpenedKey(prev);
+                      setLightboxKey(prev);
+                      setSelectedKey(prev);
                     }}
                     aria-label={isVi ? "Dự án trước" : "Previous project"}
-                    className="aqua-control grid h-9 w-9 place-items-center rounded-full"
+                    className="aqua-control grid h-8 w-8 place-items-center rounded-full"
                   >
-                    <ChevronLeft size={16} />
+                    <ChevronLeft size={15} />
                   </button>
                   <button
                     type="button"
                     data-ocean-sfx="custom"
                     onClick={() => {
-                      const idx = visibleKeys.indexOf(openedKey);
+                      const idx = visibleKeys.indexOf(lightboxKey);
                       const next = visibleKeys[(idx + 1) % visibleKeys.length];
                       oceanAudio.playPearlChime();
-                      setOpenedKey(next);
+                      setLightboxKey(next);
+                      setSelectedKey(next);
                     }}
                     aria-label={isVi ? "Dự án tiếp theo" : "Next project"}
-                    className="aqua-control grid h-9 w-9 place-items-center rounded-full"
+                    className="aqua-control grid h-8 w-8 place-items-center rounded-full"
                   >
-                    <ChevronRight size={16} />
+                    <ChevronRight size={15} />
                   </button>
                   <button
                     type="button"
-                    onClick={() => setOpenedKey(null)}
+                    onClick={() => setLightboxKey(null)}
                     aria-label={t.close}
-                    className="aqua-control grid h-9 w-9 place-items-center rounded-full"
+                    className="aqua-control grid h-8 w-8 place-items-center rounded-full"
                   >
-                    <X size={16} />
+                    <X size={15} />
                   </button>
                 </div>
               </div>
 
-              {/* Unobstructed High-Res Project Viewport */}
-              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl border border-[#7dd3fc]/30 bg-[#02192b]">
+              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#021422]">
                 <Image
-                  src={media.projects[openedKey]}
-                  alt={openedProject.name}
+                  src={media.projects[lightboxKey]}
+                  alt={lightboxProject.name}
                   fill
-                  sizes="(max-width: 1024px) 95vw, 900px"
+                  sizes="(max-width: 1024px) 95vw, 960px"
                   className="object-cover"
                 />
               </div>
 
-              {/* Project Narrative & Links */}
-              <div className="mt-6 grid gap-6 md:grid-cols-[1.2fr_0.8fr] md:items-start">
-                <div>
-                  <p className="accent text-xs font-semibold">{openedProject.type}</p>
-                  <h3 className="font-display mt-1.5 text-3xl font-semibold text-[var(--text)] sm:text-4xl">
-                    {openedProject.name}
+              <div className="mt-6 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                <div className="max-w-2xl">
+                  <h3 className="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+                    {lightboxProject.name}
                   </h3>
-                  <p className="muted mt-3 text-sm leading-relaxed sm:text-base">
-                    {openedProject.description}
+                  <p className="muted mt-2 text-sm leading-relaxed sm:text-base">
+                    {lightboxPersonal.note}
                   </p>
-
-                  {openedKey === "signsound" && (
-                    <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-[#5eead4]/25 bg-[#2dd4bf]/10 p-3.5 text-xs text-[var(--text)]">
-                      <span className="flex items-center gap-2">
-                        <Trophy size={14} className="text-[#5eead4]" />
-                        {isVi
-                          ? "Giải Nhất Cuộc thi Khởi nghiệp Đổi mới Sáng tạo SURF 2026"
-                          : "First Prize Winner at SURF 2026 Innovation Startup Festival"}
-                      </span>
-                      <span className="flex items-center gap-2">
-                        <Droplets size={14} className="text-[#38bdf8]" />
-                        {isVi
-                          ? "Kết hợp kính AR thông minh và nền tảng họp video AI hỗ trợ giao tiếp"
-                          : "Combines AR Smart Glasses with AI-powered inclusive video conferencing"}
-                      </span>
-                    </div>
-                  )}
+                  <p className="mt-3 font-mono text-xs text-[var(--accent-text)]">
+                    {lightboxMeta.stack.join(" · ")}
+                  </p>
                 </div>
 
-                <div className="flex flex-col gap-4 rounded-3xl border border-[var(--border)] bg-[var(--soft)] p-5">
-                  <p className="text-xs font-semibold text-[var(--accent-text)]">
-                    {isVi ? "Công nghệ sử dụng" : "Technology Stack"}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {openedMeta.stack.map((tech) => (
-                      <button
-                        key={tech}
-                        type="button"
-                        data-ocean-sfx="custom"
-                        onClick={() => {
-                          oceanAudio.playPearlChime();
-                          onToggleSkill(tech);
-                        }}
-                        className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                          activeSkill && doesSkillMatch(activeSkill, [tech])
-                            ? "bg-[#2dd4bf] text-[#03202e]"
-                            : "aqua-pill hover:bg-[#2dd4bf]/15"
+                {lightboxMeta.links.length > 0 && (
+                  <div className="flex shrink-0 flex-wrap gap-2.5">
+                    {lightboxMeta.links.map((link) => (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                          link.kind === "demo" ? "aqua-cta" : "aqua-control"
                         }`}
                       >
-                        {tech}
-                      </button>
+                        {link.kind === "github" ? <Github size={14} /> : <ExternalLink size={14} />}
+                        <span>{link.label}</span>
+                      </a>
                     ))}
                   </div>
-
-                  {openedMeta.links.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2.5 border-t border-[var(--border)] pt-4">
-                      {openedMeta.links.map((link) => (
-                        <a
-                          key={link.href}
-                          href={link.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
-                            link.kind === "demo" ? "aqua-cta" : "aqua-secondary"
-                          }`}
-                        >
-                          {link.kind === "github" ? <Github size={14} /> : <ExternalLink size={14} />}
-                          <span>{link.label}</span>
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
             </motion.div>
           </motion.div>

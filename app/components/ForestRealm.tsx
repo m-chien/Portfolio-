@@ -5,34 +5,25 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Brain,
+  BookOpen,
   ChevronLeft,
   ChevronRight,
-  Code2,
-  Compass,
   Copy,
-  Cpu,
-  Database,
+  DoorOpen,
   ExternalLink,
   FileDown,
   Flame,
   Github,
   Languages,
-  Layers,
-  MessageSquareQuote,
+  Maximize2,
   Mouse,
-  Server,
-  ShieldCheck,
-  Sparkles,
-  Stamp,
-  Trees,
   Volume2,
   VolumeX,
   Waves,
+  X,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  copy,
   forestAssets,
   forestClearings,
   media,
@@ -77,26 +68,21 @@ export function ForestRealm({
   gyro?: { x: number; y: number; active: boolean };
 }) {
   const isVi = language === "vi";
-  const t = copy[language];
   const clearings = forestClearings[language];
   const journal = forestJournalData[language];
 
-  // Live reactive HUD & interactive clearing states
-  const [hudMeters, setHudMeters] = useState(0);
+  // Live reactive HUD & interactive sanctuary states (ZERO per-frame meter state -> 0 mid-scroll React renders!)
   const [activeStop, setActiveStop] = useState(0);
   const [isPausedAtStop, setIsPausedAtStop] = useState(true);
 
-  // Clearing 1 (230m): System Blueprint state
-  const [activeBlueprintIdx, setActiveBlueprintIdx] = useState(0);
-  const [activeNodeIdx, setActiveNodeIdx] = useState(1);
+  // Inside Cabin (470m): open field notebook project selection
+  const [activeProjectIdx, setActiveProjectIdx] = useState(0);
+  const [detailProjectIdx, setDetailProjectIdx] = useState<number | null>(null);
 
-  // Clearing 2 (470m): RPG Skill Tree branch state
-  const [activeBranchIdx, setActiveBranchIdx] = useState(0);
+  // Mossy Castle (710m): personal letter selection
+  const [activeLetterIdx, setActiveLetterIdx] = useState(0);
 
-  // Clearing 3 (710m): Campfire Q&A state
-  const [activeQaIdx, setActiveQaIdx] = useState(0);
-
-  // High-frequency 60fps camera & tactile checkpoint detent refs (zero per-frame React re-renders!)
+  // High-frequency 60fps camera & tactile checkpoint detent refs
   const camRef = useRef<ForestCameraState>({ z: 0, vel: 0, mx: 0, my: 0 });
   const targetZRef = useRef(0);
   const lockedStopRef = useRef<number | null>(0);
@@ -107,13 +93,19 @@ export function ForestRealm({
   const pointerTargetRef = useRef({ x: 0, y: 0 });
   const gyroRef = useRef(gyro);
   const modalOpenRef = useRef(false);
+  const detailOpenRef = useRef(false);
 
-  const backdrop0Ref = useRef<HTMLImageElement | null>(null);
-  const backdrop1Ref = useRef<HTMLImageElement | null>(null);
-  const backdrop2Ref = useRef<HTMLImageElement | null>(null);
+  // 5 photorealistic sanctuary backdrops & 4 transparent-center fly-through portals
+  const backdropRefs = useRef<(HTMLImageElement | null)[]>([]);
+  const portalRefs = useRef<(HTMLImageElement | null)[]>([]);
+  const portalCrossedRef = useRef<boolean[]>([false, false, false, false]);
   const tintOverlayRef = useRef<HTMLDivElement | null>(null);
   const clearingRefs = useRef<(HTMLDivElement | null)[]>([]);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const topMobileMetersRef = useRef<HTMLSpanElement | null>(null);
+  const topDesktopMetersRef = useRef<HTMLSpanElement | null>(null);
+  const bottomMobileMetersRef = useRef<HTMLSpanElement | null>(null);
+  const bottomDesktopMetersRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     gyroRef.current = gyro;
@@ -124,13 +116,24 @@ export function ForestRealm({
   const onCloseLightboxRef = useRef(onCloseLightbox);
 
   useEffect(() => {
-    modalOpenRef.current = Boolean(lightboxOpen);
+    detailOpenRef.current = detailProjectIdx !== null;
+    modalOpenRef.current = Boolean(lightboxOpen) || detailOpenRef.current;
     lightboxOpenRef.current = Boolean(lightboxOpen);
     onExitForestRef.current = onExitForest;
     onCloseLightboxRef.current = onCloseLightbox;
-  }, [lightboxOpen, onExitForest, onCloseLightbox]);
+  }, [detailProjectIdx, lightboxOpen, onExitForest, onCloseLightbox]);
 
-  // Sync rainforest soundscape enabled state
+  // Pre-decode all 5 forest sanctuary photos & 4 transparent portals into GPU memory on mount (ZERO stutter!)
+  useEffect(() => {
+    const imgs = [...backdropRefs.current, ...portalRefs.current];
+    imgs.forEach((img) => {
+      if (img && typeof img.decode === "function") {
+        img.decode().catch(() => {});
+      }
+    });
+  }, []);
+
+  // Sync forest audio
   useEffect(() => {
     forestAudio.setEnabled(soundEnabled);
     return () => {
@@ -148,7 +151,7 @@ export function ForestRealm({
     forestAudio.playWoodChime();
   }, []);
 
-  // Lock body scroll & capture wheel / touch / keyboard with TACTILE CHECKPOINT DETENTS at every clearing!
+  // Locked-viewport Z-axis scroll + Tactile Checkpoint Detents ("khựng lại" at every sanctuary!)
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -165,7 +168,6 @@ export function ForestRealm({
       programmaticStopRef.current = null;
       lastWheelTsRef.current = now;
 
-      // 1. Locked ("khựng lại") at a clearing checkpoint
       if (lockedStopRef.current !== null) {
         const stopIdx = lockedStopRef.current;
         const stopZ = CLEARING_ZS[stopIdx];
@@ -190,7 +192,6 @@ export function ForestRealm({
         return;
       }
 
-      // 2. Gliding freely through the 3D forest corridor between clearings
       const prevZ = targetZRef.current;
       const nextZ = clamp(prevZ + delta * 0.34, 0, MAX_Z);
       const dir = Math.sign(delta);
@@ -248,10 +249,9 @@ export function ForestRealm({
     const onTouchMove = (e: TouchEvent) => {
       if (modalOpenRef.current) return;
       const curY = e.touches[0]?.clientY ?? touchStartY;
-      const dy = touchStartY - curY; // > 0 swiping up (moving forward deeper), < 0 swiping down
+      const dy = touchStartY - curY;
       touchStartY = curY;
 
-      // On mobile screens, allow native vertical scroll inside tall clearings before advancing Z!
       const target = e.target as HTMLElement | null;
       const scroller = target?.closest("[data-forest-scroll='true']") as HTMLElement | null;
       if (scroller && scroller.scrollHeight > scroller.clientHeight + 8) {
@@ -274,6 +274,8 @@ export function ForestRealm({
       if (e.key === "Escape") {
         if (lightboxOpenRef.current) {
           onCloseLightboxRef.current?.();
+        } else if (detailOpenRef.current) {
+          setDetailProjectIdx(null);
         } else {
           onExitForestRef.current();
         }
@@ -313,12 +315,15 @@ export function ForestRealm({
     };
   }, [flyToStop]);
 
-  // 60fps Master Camera Physics & Pure GPU-Composited Z-Space Loop!
+  // 60fps Pure GPU Compositor Z-Space & Portal Engine (0 mid-scroll React re-renders, 0 CSS filter passes!)
   useEffect(() => {
     let animId = 0;
     let lastHudMeters = -1;
     let lastStop = -1;
     let lastPaused = true;
+    let lastDrawnZ = -999;
+    let lastDrawnMx = -999;
+    let lastDrawnMy = -999;
 
     const tick = (now: number) => {
       const cam = camRef.current;
@@ -384,98 +389,155 @@ export function ForestRealm({
       const depthRatio = clamp(cam.z / MAX_Z, 0, 1);
       forestAudio.setDepthRatio(depthRatio);
 
-      // 1. Update 3 Cross-Fading Real Forest Backdrops (hide invisible ones for peak 60fps!)
-      const b0Op = clamp(1 - (cam.z - 170) / 260, 0, 1);
-      const b1In = clamp((cam.z - 120) / 220, 0, 1);
-      const b1Out = clamp(1 - (cam.z - 540) / 240, 0, 1);
-      const b1Op = b1In * b1Out;
-      const b2Op = clamp((cam.z - 500) / 260, 0, 1);
+      const needsDomSync =
+        Math.abs(cam.z - lastDrawnZ) >= 0.005 ||
+        Math.abs(cam.mx - lastDrawnMx) >= 0.0008 ||
+        Math.abs(cam.my - lastDrawnMy) >= 0.0008;
 
-      if (backdrop0Ref.current) {
-        if (b0Op < 0.004) {
-          backdrop0Ref.current.style.visibility = "hidden";
-        } else {
-          const s0 = 1.04 + clamp(cam.z / 450, 0, 1) * 0.3;
-          backdrop0Ref.current.style.visibility = "visible";
-          backdrop0Ref.current.style.opacity = b0Op.toFixed(3);
-          backdrop0Ref.current.style.transform = `translate3d(${(cam.mx * -14).toFixed(1)}px, ${(cam.my * -8).toFixed(1)}px, 0) scale(${s0.toFixed(3)})`;
-        }
-      }
-      if (backdrop1Ref.current) {
-        if (b1Op < 0.004) {
-          backdrop1Ref.current.style.visibility = "hidden";
-        } else {
-          const s1 = 1.02 + clamp((cam.z - 120) / 620, 0, 1) * 0.32;
-          backdrop1Ref.current.style.visibility = "visible";
-          backdrop1Ref.current.style.opacity = b1Op.toFixed(3);
-          backdrop1Ref.current.style.transform = `translate3d(${(cam.mx * -14).toFixed(1)}px, ${(cam.my * -8).toFixed(1)}px, 0) scale(${s1.toFixed(3)})`;
-        }
-      }
-      if (backdrop2Ref.current) {
-        if (b2Op < 0.004) {
-          backdrop2Ref.current.style.visibility = "hidden";
-        } else {
-          const s2 = 1.02 + clamp((cam.z - 500) / 480, 0, 1) * 0.28;
-          backdrop2Ref.current.style.visibility = "visible";
-          backdrop2Ref.current.style.opacity = b2Op.toFixed(3);
-          backdrop2Ref.current.style.transform = `translate3d(${(cam.mx * -14).toFixed(1)}px, ${(cam.my * -8).toFixed(1)}px, 0) scale(${s2.toFixed(3)})`;
-        }
-      }
-      if (tintOverlayRef.current) {
-        tintOverlayRef.current.style.opacity = lerp(0.56, 0.94, depthRatio).toFixed(3);
-      }
+      if (needsDomSync) {
+        lastDrawnZ = cam.z;
+        lastDrawnMx = cam.mx;
+        lastDrawnMy = cam.my;
 
-      // 2. Update All 5 Unique Field Journal Clearings in Pure GPU Z-Space!
-      CLEARING_ZS.forEach((cz, idx) => {
-        const el = clearingRefs.current[idx];
-        if (!el) return;
-        const dz = cz - cam.z;
+        // 1. Cross-fade the 5 Photorealistic Forest Sanctuaries (Sunlit Gate -> Cabin Outside -> Inside Cabin -> Castle -> Campfire!)
+        const bgOps = [
+          clamp(1 - (cam.z - 80) / 140, 0, 1),                                                        // 0m: Sunbeams Gate
+          clamp((cam.z - 65) / 135, 0, 1) * clamp(1 - (cam.z - 305) / 135, 0, 1),                     // 230m: Cabin Exterior
+          clamp((cam.z - 295) / 140, 0, 1) * clamp(1 - (cam.z - 545) / 140, 0, 1),                    // 470m: Inside Cabin!
+          clamp((cam.z - 535) / 140, 0, 1) * clamp(1 - (cam.z - 785) / 140, 0, 1),                    // 710m: Mossy Stone Castle
+          clamp((cam.z - 775) / 145, 0, 1),                                                           // 950m: Twilight Campfire
+        ];
 
-        if (dz > 235 || dz < -130) {
-          el.style.opacity = "0";
-          el.style.visibility = "hidden";
-          el.style.pointerEvents = "none";
-          return;
+        const bgCenters = [0, 230, 470, 710, 950];
+        for (let i = 0; i < bgOps.length; i++) {
+          const imgEl = backdropRefs.current[i];
+          if (!imgEl) continue;
+          const op = bgOps[i];
+          if (op < 0.004) {
+            if (imgEl.style.visibility !== "hidden") imgEl.style.visibility = "hidden";
+          } else {
+            if (imgEl.style.visibility !== "visible") imgEl.style.visibility = "visible";
+            const localProgress = clamp((cam.z - (bgCenters[i] - 180)) / 380, 0, 1);
+            const sc = 1.03 + localProgress * 0.22;
+            imgEl.style.opacity = op.toFixed(3);
+            imgEl.style.transform = `translate3d(${(cam.mx * -10).toFixed(1)}px, ${(cam.my * -6).toFixed(1)}px, 0) scale3d(${sc.toFixed(3)}, ${sc.toFixed(3)}, 1)`;
+          }
         }
 
-        el.style.visibility = "visible";
+        // 1.5. 4 Photorealistic Transparent-Center Fly-Through Portals
+        // Highlight: Portal 1 (255 -> 435) literally flies straight through the swung-open wooden cabin doors!
+        const portalWindows: { start: number; end: number; preFramed: boolean }[] = [
+          { start: 0, end: 175, preFramed: true },     // Portal 0: Mossy Stone Gate at 0m
+          { start: 255, end: 435, preFramed: false },  // Portal 1: Swung-open Wooden Cabin Doors -> Enter Inside Cabin!
+          { start: 495, end: 675, preFramed: false },  // Portal 2: Ancient Mossy Tree-Root Arch -> Toward Castle
+          { start: 735, end: 915, preFramed: false },  // Portal 3: Jungle Fern Tunnel -> Toward Twilight Campfire
+        ];
 
-        let scale = 1;
-        let opacity = 1;
-        let yShift = 0;
+        for (let i = 0; i < portalWindows.length; i++) {
+          const el = portalRefs.current[i];
+          if (!el) continue;
+          const win = portalWindows[i];
+          if (cam.z < win.start - 2 || cam.z > win.end + 2) {
+            if (el.style.visibility !== "hidden") {
+              el.style.visibility = "hidden";
+              el.style.opacity = "0";
+            }
+            portalCrossedRef.current[i] = false;
+            continue;
+          }
 
-        if (dz >= 0) {
-          scale = clamp(1 / (1 + dz * 0.0052), 0.42, 1);
-          const raw = clamp(1 - dz / 225, 0, 1);
-          opacity = raw * raw * (3 - 2 * raw);
-          yShift = dz * 0.05;
-        } else {
-          const past = -dz;
-          scale = 1 + past * 0.0086;
-          opacity = clamp(1 - past / 118, 0, 1);
-          yShift = -past * 0.08;
+          const p = clamp((cam.z - win.start) / (win.end - win.start), 0, 1);
+          const fadeIn = win.preFramed ? 1 : clamp(p / 0.22, 0, 1);
+          const fadeOut = clamp((1 - p) / 0.24, 0, 1);
+          const op = fadeIn * fadeIn * (3 - 2 * fadeIn) * (fadeOut * fadeOut * (3 - 2 * fadeOut)) * 0.98;
+          const sc = 1.04 + Math.pow(p, 1.7) * 2.25;
+
+          const parallaxMult = Math.min(1.6, sc);
+          const tx = -cam.mx * 22 * parallaxMult;
+          const ty = -cam.my * 10 * parallaxMult;
+
+          if (el.style.visibility !== "visible") el.style.visibility = "visible";
+          el.style.opacity = op.toFixed(3);
+          el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale3d(${sc.toFixed(3)}, ${sc.toFixed(3)}, 1)`;
+
+          const inThreshold = p > 0.38 && p < 0.72;
+          if (inThreshold && !portalCrossedRef.current[i] && Math.abs(cam.vel) > 0.45) {
+            portalCrossedRef.current[i] = true;
+            forestAudio.playLeafBrush(0.75);
+          } else if (!inThreshold) {
+            portalCrossedRef.current[i] = false;
+          }
         }
 
-        const px = -cam.mx * 7 * scale;
-        const py = -cam.my * 4 * scale + yShift;
+        if (tintOverlayRef.current) {
+          tintOverlayRef.current.style.opacity = lerp(0.32, 0.56, depthRatio).toFixed(3);
+        }
 
-        el.style.opacity = opacity.toFixed(3);
-        el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
-        el.style.zIndex = String(30 - Math.round(Math.abs(dz) * 0.06));
-        el.style.pointerEvents = Math.abs(dz) < 70 && opacity > 0.72 ? "auto" : "none";
-      });
+        // 2. Position the 5 Warm Organic Clearings in Z-Space (leave portal transitions clear to admire the scenery!)
+        CLEARING_ZS.forEach((cz, idx) => {
+          const el = clearingRefs.current[idx];
+          if (!el) return;
+          const dz = cz - cam.z;
 
-      // 3. Progress Trail Line
-      if (progressBarRef.current) {
-        progressBarRef.current.style.width = `${(depthRatio * 100).toFixed(2)}%`;
+          if (dz > 142 || dz < -92) {
+            if (el.style.visibility !== "hidden") {
+              el.style.opacity = "0";
+              el.style.visibility = "hidden";
+              el.style.pointerEvents = "none";
+            }
+            return;
+          }
+
+          if (el.style.visibility !== "visible") el.style.visibility = "visible";
+
+          let scale = 1;
+          let opacity = 1;
+          let yShift = 0;
+
+          if (dz >= 0) {
+            scale = clamp(1 / (1 + dz * 0.0062), 0.5, 1);
+            const raw = clamp(1 - dz / 136, 0, 1);
+            opacity = raw * raw * (3 - 2 * raw);
+            yShift = dz * 0.055;
+          } else {
+            const past = -dz;
+            scale = 1 + past * 0.009;
+            opacity = clamp(1 - past / 86, 0, 1);
+            yShift = -past * 0.085;
+          }
+
+          const px = -cam.mx * 7 * scale;
+          const py = -cam.my * 4 * scale + yShift;
+
+          el.style.opacity = opacity.toFixed(3);
+          el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
+          const nextZ = Math.abs(dz) < 42 ? "26" : dz > 0 ? "22" : "28";
+          if (el.style.zIndex !== nextZ) el.style.zIndex = nextZ;
+          const nextPe = Math.abs(dz) < 62 && opacity > 0.72 ? "auto" : "none";
+          if (el.style.pointerEvents !== nextPe) el.style.pointerEvents = nextPe;
+        });
+
+        // 3. Pure GPU scaleX progress trail
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = `scaleX(${depthRatio.toFixed(4)})`;
+        }
       }
 
-      // 4. Sparing HUD State Sync
+      // 4. Direct DOM meter readout (ZERO React re-renders during scroll!)
       const roundedM = Math.round(cam.z);
-      if (Math.abs(roundedM - lastHudMeters) >= 2) {
+      const meterLabel = `${roundedM}m`;
+      if (roundedM !== lastHudMeters) {
         lastHudMeters = roundedM;
-        setHudMeters(roundedM);
+        if (topMobileMetersRef.current) topMobileMetersRef.current.textContent = meterLabel;
+        if (topDesktopMetersRef.current) topDesktopMetersRef.current.textContent = meterLabel;
       }
+      if (bottomMobileMetersRef.current && bottomMobileMetersRef.current.textContent !== meterLabel) {
+        bottomMobileMetersRef.current.textContent = meterLabel;
+      }
+      if (bottomDesktopMetersRef.current && bottomDesktopMetersRef.current.textContent !== meterLabel) {
+        bottomDesktopMetersRef.current.textContent = meterLabel;
+      }
+
       let nearestIdx = 0;
       let nearestDist = Infinity;
       CLEARING_ZS.forEach((cz, idx) => {
@@ -503,110 +565,112 @@ export function ForestRealm({
   }, []);
 
   const currentClearingInfo = clearings[activeStop] ?? clearings[0];
-  const activeBlueprint = journal.blueprints[activeBlueprintIdx] ?? journal.blueprints[0];
-  const activeNode = activeBlueprint.nodes[activeNodeIdx] ?? activeBlueprint.nodes[0];
-  const activeBranch = journal.branches[activeBranchIdx] ?? journal.branches[0];
-  const activeQa = journal.qas[activeQaIdx] ?? journal.qas[0];
+  const activeProject = journal.cabinProjects[activeProjectIdx] ?? journal.cabinProjects[0];
+  const detailProject =
+    detailProjectIdx === null
+      ? null
+      : journal.cabinProjects[detailProjectIdx] ?? journal.cabinProjects[0];
+  const activeLetter = journal.castleLetters[activeLetterIdx] ?? journal.castleLetters[0];
 
-  const getBranchIcon = (id: string) => {
-    switch (id) {
-      case "frontend":
-        return <Code2 size={18} />;
-      case "backend":
-        return <Server size={18} />;
-      case "ai":
-        return <Brain size={18} />;
-      default:
-        return <Database size={18} />;
-    }
-  };
+  const backdropSrcs = [
+    forestAssets.sunbeams,
+    forestAssets.cabinOutside,
+    forestAssets.cabinInside,
+    forestAssets.castle,
+    forestAssets.campfire,
+  ];
 
-  const getStampStyle = (color: "gold" | "emerald" | "amber" | "teal") => {
-    switch (color) {
-      case "gold":
-        return "border-[#fde047]/80 text-[#fef08a] bg-[#fde047]/[0.08] hover:bg-[#fde047]/[0.18]";
-      case "emerald":
-        return "border-[#4ade80]/80 text-[#bbf7d0] bg-[#4ade80]/[0.08] hover:bg-[#4ade80]/[0.18]";
-      case "amber":
-        return "border-[#fb923c]/80 text-[#fed7aa] bg-[#fb923c]/[0.08] hover:bg-[#fb923c]/[0.18]";
-      default:
-        return "border-[#5eead4]/80 text-[#ccfbf1] bg-[#5eead4]/[0.08] hover:bg-[#5eead4]/[0.18]";
-    }
-  };
+  const portalSrcs = [
+    forestAssets.portalStone,
+    forestAssets.portalCabinDoor,
+    forestAssets.portalRoots,
+    forestAssets.portalFoliage,
+  ];
 
   return (
     <div
-      className="fixed inset-0 z-[110] h-[100dvh] w-screen overflow-hidden bg-[#03140e] text-[#ecfdf5] select-none"
-      aria-label={isVi ? "Sổ Tay Kỹ Sư Rừng Nhiệt Đới 3D" : "3D Rainforest Engineering Field Journal"}
+      className="fixed inset-0 z-[110] h-[100dvh] w-screen overflow-hidden bg-[#14100c] text-[#f7f0e2] select-none"
+      aria-label={isVi ? "Hành trình Rừng, Túp Lều & Lâu Đài Đá Rêu" : "Forest, Cabin & Mossy Castle Journey"}
     >
-      {/* === LAYER 1: 3 CROSS-FADING HIGH-RES REAL RAINFOREST PHOTOGRAPHS === */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#03140e]">
-        <img
-          ref={backdrop0Ref}
-          src={forestAssets.entrance}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover object-center brightness-[0.8] contrast-[1.06] saturate-[1.12] will-change-transform"
-        />
-        <img
-          ref={backdrop1Ref}
-          src={forestAssets.canopy}
-          alt=""
-          style={{ opacity: 0, visibility: "hidden" }}
-          className="absolute inset-0 h-full w-full object-cover object-center brightness-[0.7] contrast-[1.08] saturate-[1.14] will-change-transform"
-        />
-        <img
-          ref={backdrop2Ref}
-          src={forestAssets.twilight}
-          alt=""
-          style={{ opacity: 0, visibility: "hidden" }}
-          className="absolute inset-0 h-full w-full object-cover object-center brightness-[0.64] contrast-[1.12] saturate-[1.06] hue-rotate-[-10deg] will-change-transform"
-        />
+      {/* === LAYER 1: 5 REAL PHOTOREALISTIC FOREST SANCTUARIES (ZERO CSS FILTER PASSES!) === */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#14100c]" style={{ contain: "strict" }}>
+        {backdropSrcs.map((src, i) => (
+          <img
+            key={src}
+            ref={(el) => {
+              backdropRefs.current[i] = el;
+            }}
+            src={src}
+            alt=""
+            decoding="async"
+            style={i === 0 ? undefined : { opacity: 0, visibility: "hidden" }}
+            className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
+          />
+        ))}
+      </div>
+
+      {/* === LAYER 1.5: 4 TRANSPARENT-CENTER FLY-THROUGH PORTALS (INCL. REAL WOODEN CABIN DOORWAY!) === */}
+      <div className="pointer-events-none fixed inset-0 z-[8] overflow-hidden" style={{ contain: "strict" }}>
+        {portalSrcs.map((src, i) => (
+          <img
+            key={src}
+            ref={(el) => {
+              portalRefs.current[i] = el;
+            }}
+            src={src}
+            alt=""
+            decoding="async"
+            style={i === 0 ? undefined : { opacity: 0, visibility: "hidden" }}
+            className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
+          />
+        ))}
+
+        {/* Gentle warm woodland edge vignette (keeps the real cabin, castle & fire richly visible!) */}
         <div
           ref={tintOverlayRef}
           className="absolute inset-0 will-change-[opacity]"
           style={{
-            opacity: 0.56,
+            opacity: 0.36,
             background:
-              "radial-gradient(circle at 50% 44%, rgba(5, 42, 28, 0.36) 0%, rgba(2, 20, 14, 0.72) 66%, rgba(1, 10, 7, 0.94) 100%)",
+              "radial-gradient(circle at 50% 48%, rgba(16, 12, 8, 0.14) 0%, rgba(14, 10, 7, 0.44) 68%, rgba(8, 6, 4, 0.78) 100%)",
           }}
         />
       </div>
 
-      {/* === LAYER 2: 60FPS SPRITE-STAMPED 3D Z-AXIS FOREST CANVAS === */}
+      {/* === LAYER 2: LIGHTWEIGHT 60FPS ATMOSPHERE CANVAS (GOLDEN DUST, SUNBEAMS & FIREFLIES) === */}
       <ForestCanvas camRef={camRef} />
 
-      {/* === LAYER 3: TOP FOREST EXPEDITION HUD === */}
+      {/* === LAYER 3: WARM TIMBER TOP NAVIGATION BAR === */}
       <header className="fixed left-0 right-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-3.5 lg:px-8">
         <div className="forest-hud-glass mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full px-2.5 py-1.5 sm:px-5 sm:py-2">
           <button
             type="button"
             onClick={onExitForest}
-            className="group inline-flex items-center gap-1.5 rounded-full border border-[#6ee7b7]/35 bg-[#064e3b]/70 px-3 py-1.5 text-[11px] font-bold text-[#ecfdf5] transition hover:-translate-x-0.5 hover:border-[#fde047]/70 hover:bg-[#065f46]/85 sm:gap-2 sm:px-3.5 sm:text-xs"
+            className="group inline-flex items-center gap-1.5 rounded-full border border-[#e2c89c]/30 bg-[#2a1f16]/80 px-3 py-1.5 text-[11px] font-semibold text-[#f7f0e2] transition hover:border-[#e6b96e]/80 hover:bg-[#38291d] sm:gap-2 sm:px-3.5 sm:text-xs"
           >
-            <ArrowLeft size={13} className="text-[#fde047] transition-transform group-hover:-translate-x-0.5 sm:h-[14px] sm:w-[14px]" />
-            <Waves size={13} className="hidden text-[#5eead4] sm:inline" />
+            <ArrowLeft size={13} className="text-[#e6b96e] transition-transform group-hover:-translate-x-0.5 sm:h-[14px] sm:w-[14px]" />
+            <Waves size={13} className="hidden text-[#9fd7e3] sm:inline" />
             <span className="sm:hidden">{isVi ? "Bãi biển" : "Beach"}</span>
             <span className="hidden sm:inline">{isVi ? "Quay lại Bãi biển" : "Back to Beach"}</span>
           </button>
 
-          {/* Compact Mobile Live Depth Readout */}
+          {/* Compact Mobile Readout */}
           <div className="flex items-center gap-1.5 md:hidden">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#bef264] firefly-pulse" />
-            <span className="font-mono text-[11px] font-bold text-[#fde047]">{hudMeters}m</span>
-            <span className="max-w-[96px] truncate text-[11px] font-semibold text-[#ecfdf5]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#e6b96e]" />
+            <span ref={topMobileMetersRef} className="font-mono text-[11px] font-bold text-[#e6b96e]">0m</span>
+            <span className="max-w-[96px] truncate text-[11px] font-medium text-[#f7f0e2]">
               · {currentClearingInfo.short}
             </span>
           </div>
 
+          {/* Desktop Sanctuary Location Readout */}
           <div className="hidden items-center gap-2.5 md:flex">
-            <span className="h-2 w-2 rounded-full bg-[#bef264] firefly-pulse" />
-            <span className="font-mono text-xs font-bold text-[#fde047]">{hudMeters}m</span>
-            <span className="text-xs text-[#6ee7b7]/50">/ 950m</span>
-            <span className="h-3.5 w-[1px] bg-[#6ee7b7]/25" />
-            <span className="text-xs font-semibold text-[#ecfdf5]">{currentClearingInfo.name}</span>
-            <span className="rounded-full bg-[#10b981]/15 px-2.5 py-0.5 font-mono text-[10px] text-[#a7f3d0]">
-              {currentClearingInfo.ambience}
-            </span>
+            <span className="h-2 w-2 rounded-full bg-[#e6b96e]" />
+            <span ref={topDesktopMetersRef} className="font-mono text-xs font-bold text-[#e6b96e]">0m</span>
+            <span className="text-xs text-[#d6c3a5]/55">/ 950m</span>
+            <span className="h-3.5 w-[1px] bg-[#e2c89c]/25" />
+            <span className="text-xs font-semibold text-[#f7f0e2]">{currentClearingInfo.name}</span>
+            <span className="text-[11px] text-[#d6c3a5]/80">· {currentClearingInfo.ambience}</span>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -622,8 +686,8 @@ export function ForestRealm({
               }}
               className={`flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition ${
                 soundEnabled
-                  ? "border-[#bef264]/50 bg-[#10b981]/20 text-[#fef08a]"
-                  : "border-[#6ee7b7]/20 bg-white/5 text-[#a7f3d0]/70"
+                  ? "border-[#e6b96e]/50 bg-[#e6b96e]/15 text-[#f9e7c2]"
+                  : "border-[#e2c89c]/20 bg-white/5 text-[#d6c3a5]/70"
               }`}
             >
               {soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
@@ -635,785 +699,629 @@ export function ForestRealm({
             <button
               type="button"
               onClick={() => setLanguage(language === "vi" ? "en" : "vi")}
-              className="flex h-8 items-center gap-1 rounded-full border border-[#6ee7b7]/25 bg-white/5 px-2.5 text-[11px] font-bold text-[#ecfdf5] transition hover:border-[#bef264]/60"
+              className="flex h-8 items-center gap-1 rounded-full border border-[#e2c89c]/25 bg-white/5 px-2.5 text-[11px] font-bold text-[#f7f0e2] transition hover:border-[#e6b96e]/70"
             >
-              <Languages size={13} className="text-[#6ee7b7]" />
+              <Languages size={13} />
               <span>{language === "vi" ? "EN" : "VI"}</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* === LAYER 4: 5 UNIQUE INTERACTIVE FIELD JOURNAL CLEARINGS IN 3D Z-SPACE === */}
-      <div className="fixed inset-0 z-20 flex items-center justify-center overflow-hidden">
-        {/* =========================================================================
-            CLEARING 0 (0m): NATIONAL GEOGRAPHIC EDITORIAL FIELD COVER (ZERO BOXES!)
-           ========================================================================= */}
+      {/* === LAYER 4: 5 HANDCRAFTED NATURE SANCTUARY CLEARINGS === */}
+      <div className="fixed inset-0 z-20 flex items-center justify-center px-3 pb-24 pt-16 sm:px-6 sm:pb-24 sm:pt-20">
+        {/* ----------------------------------------------------------------------
+            STOP 0 (0m): MOSSY FOREST GATE — 100% Frameless Open-Air Title Over Real Sunbeams!
+            ---------------------------------------------------------------------- */}
         <div
           ref={(el) => {
             clearingRefs.current[0] = el;
           }}
-          data-forest-scroll="true"
-          className="absolute inset-0 flex items-center justify-center overflow-y-auto overscroll-contain px-4 pb-[106px] pt-[70px] will-change-transform sm:px-6 sm:pb-24 sm:pt-20"
+          className="absolute inset-x-0 mx-auto flex max-w-3xl flex-col items-center px-4 text-center will-change-transform"
         >
-          <div className="mx-auto my-auto flex max-w-4xl flex-col items-center text-center">
-            <div className="flex flex-wrap items-center justify-center gap-1.5 font-mono text-[10px] tracking-widest uppercase text-[#fef08a] sm:gap-2 sm:text-[11px]">
-              <Trees size={13} className="text-[#4ade80]" />
-              <span>{journal.gateEyebrow}</span>
-            </div>
+          <p className="font-mono text-[11px] tracking-[0.24em] text-[#f2dfb9] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+            {journal.gateEyebrow}
+          </p>
 
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 border-y border-[#bef264]/30 px-3 py-1 font-mono text-[10px] text-[#a7f3d0]/90 sm:mt-4 sm:gap-x-4 sm:px-4 sm:py-1.5 sm:text-[11px]">
-              {journal.gateCoords.map((coord, idx) => (
-                <span key={coord} className="flex items-center gap-2.5 sm:gap-4">
-                  {idx > 0 && <span className="h-1 w-1 rounded-full bg-[#fde047]" />}
-                  <span>{coord}</span>
-                </span>
-              ))}
-            </div>
+          <h1 className="forest-headline font-display mt-3 text-4xl font-bold leading-[1.06] tracking-tight sm:text-6xl lg:text-7xl">
+            {isVi ? "Trần Minh Chiến" : "Tran Minh Chien"}
+          </h1>
 
-            <h1 className="font-display mt-4 text-[clamp(2.25rem,10vw,5.7rem)] font-bold leading-[1.05] tracking-tight text-white [text-shadow:0_8px_32px_rgba(2,18,12,0.88)] sm:mt-5">
-              {t.heroName}
-            </h1>
+          <p className="mt-4 max-w-xl text-sm font-medium leading-relaxed text-[#f7f0e2]/95 drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)] sm:text-base">
+            {journal.gateIntro}
+          </p>
 
-            <p className="mt-2.5 max-w-2xl text-[13px] font-medium leading-relaxed text-[#ecfdf5]/95 [text-shadow:0_3px_16px_rgba(2,18,12,0.9)] sm:mt-3 sm:text-lg">
-              {journal.gateSubtitle}
-            </p>
-
-            <p className="font-display mt-2.5 max-w-xl text-sm italic text-[#fef08a]/95 [text-shadow:0_3px_14px_rgba(2,18,12,0.85)] sm:mt-3 sm:text-lg">
-              {journal.gatePhilosophy}
-            </p>
-
-            <div className="mt-5 flex w-full max-w-sm flex-col items-center justify-center gap-2.5 sm:mt-7 sm:max-w-none sm:flex-row sm:gap-3">
-              <button
-                type="button"
-                onClick={() => flyToStop(1)}
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#34d399] via-[#a3e635] to-[#fde047] px-5 py-3 text-xs font-bold text-[#042115] shadow-[0_12px_34px_rgba(163,230,53,0.4)] transition hover:-translate-y-0.5 hover:brightness-105 sm:w-auto sm:px-6 sm:text-sm"
-              >
-                <Compass size={15} />
-                <span>{journal.gateCta}</span>
-                <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
-              </button>
-
-              <a
-                href="/Tran-Minh-Chien-CV.pdf"
-                download
-                className="forest-glass inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-[#ecfdf5] transition hover:-translate-y-0.5 hover:border-[#bef264]/75 sm:w-auto sm:py-3 sm:text-sm"
-              >
-                <FileDown size={14} className="text-[#fde047]" />
-                <span>{t.downloadCV}</span>
-              </a>
-            </div>
-
-            <div className="mt-5 hidden items-center gap-2 rounded-full border border-[#6ee7b7]/35 bg-[#042419]/90 px-4 py-1.5 text-xs text-[#a7f3d0] sm:mt-7 sm:inline-flex">
-              <Mouse size={13} className="animate-bounce text-[#fde047]" />
-              <span>{journal.gateHint}</span>
-            </div>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => flyToStop(1)}
+              className="group inline-flex items-center gap-2 rounded-full border border-[#f5e4c3]/50 bg-[#f6eedb] px-6 py-3 text-xs font-bold text-[#241b13] shadow-[0_14px_38px_rgba(8,6,4,0.55)] transition hover:-translate-y-0.5 hover:bg-white sm:text-sm"
+            >
+              <span>{journal.gateCta}</span>
+              <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+            </button>
           </div>
+
+          <p className="mt-5 inline-flex items-center gap-2 text-[11px] font-medium text-[#f2dfb9]/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+            <Mouse size={13} />
+            <span>
+              {journal.gateHint}
+            </span>
+          </p>
         </div>
 
-        {/* =========================================================================
-            CLEARING 1 (230m): INTERACTIVE SYSTEM ARCHITECTURE BLUEPRINT LAB
-           ========================================================================= */}
+        {/* ----------------------------------------------------------------------
+            STOP 1 (230m): OUTSIDE THE WOODEN CABIN BY THE CREEK
+            Leaves the gorgeous real timber cabin richly visible, with one warm cream field card!
+            ---------------------------------------------------------------------- */}
         <div
           ref={(el) => {
             clearingRefs.current[1] = el;
           }}
-          data-forest-scroll="true"
           style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}
-          className="absolute inset-0 flex items-start justify-center overflow-y-auto overscroll-contain px-3.5 pb-[108px] pt-[66px] will-change-transform sm:px-6 sm:pb-24 sm:pt-20 lg:items-center"
+          className="absolute inset-x-0 mx-auto flex max-w-5xl items-center justify-center px-3 sm:px-5 lg:justify-end will-change-transform"
         >
-          <div className="mx-auto my-auto w-full max-w-6xl">
-            <div className="text-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bef264]/40 bg-[#052c1d]/90 px-3 py-0.5 font-mono text-[10px] font-semibold text-[#fef08a] sm:gap-2 sm:px-3.5 sm:py-1 sm:text-[11px]">
-                <Layers size={12} className="text-[#4ade80]" />
-                {journal.blueprintEyebrow}
+          <div className="forest-parchment relative w-full max-w-md rounded-2xl p-5 sm:p-7">
+            {/* Small rustic brass pin at top center */}
+            <span
+              aria-hidden="true"
+              className="absolute left-1/2 top-2.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full border border-[#7c5c36] bg-[#c89a56] shadow-sm"
+            />
+
+            <p className="mt-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#7a5a32]">
+              {journal.cabinExtTag}
+            </p>
+
+            <h2 className="font-display mt-2 text-2xl font-bold leading-snug text-[#241b13] sm:text-[1.75rem]">
+              {journal.cabinExtTitle}
+            </h2>
+
+            <p className="mt-2.5 text-xs leading-relaxed text-[#4b3b2c] sm:text-sm">
+              {journal.cabinExtLead}
+            </p>
+
+            <p className="mt-2 text-xs leading-relaxed text-[#4b3b2c] sm:text-sm">{journal.cabinExtBio}</p>
+
+            {/* 3 Small Warm Printed Snapshots Peeking on the Field Note */}
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              {journal.cabinProjects.slice(0, 3).map((project, idx) => (
+                <button
+                  key={project.id}
+                  type="button"
+                  onClick={() => {
+                    forestAudio.playWoodChime();
+                    setActiveProjectIdx(idx);
+                    setDetailProjectIdx(idx);
+                  }}
+                  aria-label={isVi ? `Xem chi tiết ${project.name}` : `View ${project.name} details`}
+                  className="overflow-hidden rounded-lg border border-[#bda47d]/60 bg-[#fbf7ee] p-1 shadow-sm"
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded">
+                    <Image src={media.projects[project.id]} alt={project.name} fill sizes="120px" className="object-cover" />
+                  </div>
+                  <p className="mt-1 truncate text-center font-mono text-[9.5px] font-semibold text-[#473626]">
+                    {project.name}
+                  </p>
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#cbb48d]/60 pt-4">
+              <button
+                type="button"
+                onClick={() => flyToStop(2)}
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2a1f15] px-4 py-2.5 text-xs font-bold text-[#f8f1e2] shadow-md transition hover:bg-[#3d2d1e] sm:w-auto sm:text-sm"
+              >
+                <DoorOpen size={15} className="text-[#e6b96e]" />
+                <span>{journal.cabinExtCta}</span>
+                <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+              </button>
+              <span className="font-mono text-[10px] text-[#7a5a32]">
+                {isVi ? "hoặc lăn tiếp ↓" : "or scroll in ↓"}
               </span>
-              <h2 className="font-display mt-1.5 text-2xl font-semibold tracking-tight text-white [text-shadow:0_6px_22px_rgba(2,18,12,0.8)] sm:mt-2 sm:text-4xl lg:text-5xl">
-                {journal.blueprintTitle} <span className="forest-headline italic">{journal.blueprintHighlight}</span>
-              </h2>
-            </div>
-
-            {/* 3 System Architecture Selector Tabs */}
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:mt-4 sm:gap-2">
-              {journal.blueprints.map((bp, idx) => {
-                const selected = idx === activeBlueprintIdx;
-                return (
-                  <button
-                    key={bp.id}
-                    type="button"
-                    onClick={() => {
-                      forestAudio.playWoodChime();
-                      setActiveBlueprintIdx(idx);
-                      setActiveNodeIdx(0);
-                    }}
-                    className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition sm:gap-2 sm:px-4 sm:text-xs ${
-                      selected
-                        ? "border-[#fde047]/80 bg-gradient-to-r from-[#065f46] to-[#044735] text-[#fef08a] shadow-[0_0_24px_rgba(250,204,21,0.22)]"
-                        : "border-[#6ee7b7]/25 bg-[#042419]/90 text-[#a7f3d0] hover:border-[#6ee7b7]/60 hover:text-white"
-                    }`}
-                  >
-                    <Cpu size={12} className={selected ? "text-[#fde047]" : "text-[#34d399]"} />
-                    <span>{bp.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Glowing Interactive Schematic Blueprint Board */}
-            <div className="forest-glass relative mt-3 overflow-hidden rounded-3xl border-[#bef264]/30 p-3.5 sm:mt-4 sm:rounded-[2rem] sm:p-6">
-              {/* Blueprint grid lines background */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-[0.06]"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(to right, #6ee7b7 1px, transparent 1px), linear-gradient(to bottom, #6ee7b7 1px, transparent 1px)",
-                  backgroundSize: "34px 34px",
-                }}
-              />
-
-              <div className="relative z-10">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#6ee7b7]/20 pb-2.5 sm:pb-3">
-                  <div>
-                    <span className="rounded-full border border-[#fde047]/40 bg-[#fde047]/10 px-2.5 py-0.5 font-mono text-[9.5px] font-bold text-[#fef08a] sm:text-[10px]">
-                      {activeBlueprint.badge}
-                    </span>
-                    <p className="mt-1 text-[11.5px] leading-snug text-[#d1fae5]/90 sm:mt-1.5 sm:text-sm">
-                      {activeBlueprint.summary}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {activeBlueprint.href && (
-                      <a
-                        href={activeBlueprint.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#6ee7b7]/40 bg-[#064e3b]/70 px-3 py-1 font-mono text-[10.5px] font-semibold text-[#ecfdf5] transition hover:border-[#fde047] sm:py-1.5 sm:text-[11px]"
-                      >
-                        <Github size={12} />
-                        <span>GitHub</span>
-                      </a>
-                    )}
-                    {activeBlueprint.demoHref && (
-                      <a
-                        href={activeBlueprint.demoHref}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#34d399] to-[#fde047] px-3 py-1 font-mono text-[10.5px] font-bold text-[#042115] transition hover:brightness-105 sm:py-1.5 sm:text-[11px]"
-                      >
-                        <ExternalLink size={11} />
-                        <span>Live Demo</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-
-                {/* 4 Connected Interactive Data-Flow Pipeline Nodes */}
-                <div className="relative mt-3.5 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3 lg:grid-cols-4">
-                  {/* Glowing Horizontal Conduit Line strictly BEHIND opaque cards (visible only in the gaps!) */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-10 right-10 top-1/2 z-0 hidden h-[2px] -translate-y-1/2 bg-gradient-to-r from-[#34d399]/40 via-[#fde047]/70 to-[#34d399]/40 lg:block"
-                  />
-
-                  {activeBlueprint.nodes.map((node, idx) => {
-                    const isNodeActive = idx === activeNodeIdx;
-                    return (
-                      <button
-                        key={node.id}
-                        type="button"
-                        onClick={() => {
-                          forestAudio.playWoodChime();
-                          setActiveNodeIdx(idx);
-                        }}
-                        className={`relative z-10 flex flex-col rounded-2xl border p-2.5 text-left transition-all sm:p-3.5 ${
-                          isNodeActive
-                            ? "border-[#fde047] bg-[#074a37] shadow-[0_0_26px_rgba(250,204,21,0.3)] -translate-y-0.5 sm:-translate-y-1"
-                            : "border-[#6ee7b7]/30 bg-[#042117] hover:border-[#bef264]/70 hover:bg-[#062d20]"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span
-                            className={`font-mono text-[9px] font-bold sm:text-[10px] ${
-                              isNodeActive ? "text-[#fde047]" : "text-[#6ee7b7]"
-                            }`}
-                          >
-                            {node.step}
-                          </span>
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full sm:h-2 sm:w-2 ${
-                              isNodeActive ? "bg-[#fde047] shadow-[0_0_8px_#fde047]" : "bg-[#34d399]/45"
-                            }`}
-                          />
-                        </div>
-                        <p className="mt-1 font-display text-xs font-bold leading-snug text-white sm:mt-1.5 sm:text-base">
-                          {node.title}
-                        </p>
-                        <p className="mt-0.5 truncate font-mono text-[9.5px] text-[#a7f3d0]/85 sm:mt-1 sm:text-[10.5px]">
-                          {node.tech}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Selected Node Engineering Spec Readout */}
-                <div className="mt-3 grid gap-2.5 rounded-2xl border border-[#bef264]/25 bg-[#021710]/95 p-3 sm:mt-4 sm:grid-cols-2 sm:gap-3 sm:p-4">
-                  <div>
-                    <p className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#6ee7b7] sm:text-[10.5px]">
-                      {isVi ? `Vai trò khối · ${activeNode.title}` : `Module Role · ${activeNode.title}`}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#ecfdf5]/95 sm:mt-1.5 sm:text-sm">{activeNode.role}</p>
-                  </div>
-                  <div className="border-t border-[#6ee7b7]/15 pt-2.5 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
-                    <p className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#fde047] sm:text-[10.5px]">
-                      {isVi ? "Bài toán kỹ thuật đã giải quyết" : "Engineering Challenge Solved"}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#fef9c3]/95 sm:mt-1.5 sm:text-sm">{activeNode.solved}</p>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
 
-        {/* =========================================================================
-            CLEARING 2 (470m): INTERACTIVE BOTANICAL RPG SKILL TREE
-           ========================================================================= */}
+        {/* ----------------------------------------------------------------------
+            STOP 2 (470m): INSIDE THE WOODEN CABIN — OPEN TWO-PAGE FIELD NOTEBOOK ON THE CEDAR DESK!
+            ---------------------------------------------------------------------- */}
         <div
           ref={(el) => {
             clearingRefs.current[2] = el;
           }}
           data-forest-scroll="true"
           style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}
-          className="absolute inset-0 flex items-start justify-center overflow-y-auto overscroll-contain px-3.5 pb-[108px] pt-[66px] will-change-transform sm:px-6 sm:pb-24 sm:pt-20 lg:items-center"
+          className="absolute inset-x-0 mx-auto max-h-[76dvh] w-full max-w-5xl overflow-y-auto px-3 sm:px-5 will-change-transform"
         >
-          <div className="mx-auto my-auto w-full max-w-6xl">
-            <div className="mb-3 text-center sm:mb-4">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bef264]/40 bg-[#052c1d]/90 px-3 py-0.5 font-mono text-[10px] font-semibold text-[#fef08a] sm:gap-2 sm:px-3.5 sm:py-1 sm:text-[11px]">
-                <Sparkles size={12} className="text-[#4ade80]" />
-                {journal.treeEyebrow}
-              </span>
-              <h2 className="font-display mt-1.5 text-2xl font-semibold tracking-tight text-white [text-shadow:0_6px_22px_rgba(2,18,12,0.8)] sm:mt-2 sm:text-4xl lg:text-5xl">
-                {journal.treeTitle} <span className="forest-headline italic">{journal.treeHighlight}</span>
-              </h2>
-            </div>
+          <div className="forest-parchment relative overflow-hidden rounded-2xl">
+            {/* Subtle vertical book-spine crease shadow down the center on desktop */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-8 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#7a5b34]/15 to-transparent lg:block"
+            />
 
-            <div className="grid items-center gap-3.5 sm:gap-5 lg:grid-cols-[0.48fr_0.52fr]">
-              {/* Mobile/Tablet (< lg): Compact 2x2 Tactile Branch Selector Grid */}
-              <div className="grid grid-cols-2 gap-2 lg:hidden">
-                {journal.branches.map((branch, idx) => {
-                  const isActive = idx === activeBranchIdx;
-                  return (
-                    <button
-                      key={branch.id}
-                      type="button"
-                      onClick={() => {
-                        forestAudio.playWoodChime();
-                        setActiveBranchIdx(idx);
-                      }}
-                      className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-left transition-all ${
-                        isActive
-                          ? "border-[#fde047] bg-[#065f46]/95 shadow-[0_0_20px_rgba(250,204,21,0.3)]"
-                          : "forest-glass border-[#6ee7b7]/30"
-                      }`}
-                    >
-                      <span
-                        className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${
-                          isActive
-                            ? "bg-gradient-to-br from-[#fde047] to-[#34d399] text-[#042115]"
-                            : "bg-[#042419] text-[#6ee7b7]"
+            <div className="grid divide-y divide-[#cbb590]/70 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+              {/* LEFT PAGE: Pinned build notes from real projects */}
+              <div className="p-5 sm:p-7">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#7a5a32]">
+                    <BookOpen size={13} />
+                    {journal.cabinInTag}
+                  </span>
+                  <span className="font-mono text-[10px] text-[#8a6d48]">470m</span>
+                </div>
+
+                <h3 className="font-display mt-2.5 text-xl font-bold text-[#241b13] sm:text-2xl">
+                  {journal.cabinInRightTitle}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#4b3b2c]">{journal.cabinInRightSub}</p>
+
+                {/* Warm ink project tabs */}
+                <div className="mt-3 flex flex-wrap gap-1.5 border-b border-[#cbb590]/65 pb-3">
+                  {journal.cabinProjects.map((project, idx) => {
+                    const isSel = idx === activeProjectIdx;
+                    return (
+                      <button
+                        key={project.id}
+                        type="button"
+                        onClick={() => {
+                          forestAudio.playWoodChime();
+                          setActiveProjectIdx(idx);
+                        }}
+                        className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                          isSel
+                            ? "bg-[#2b2016] text-[#f8f1e2]"
+                            : "bg-[#e7dac0]/75 text-[#4f3e2d] hover:bg-[#ded0b2]"
                         }`}
                       >
-                        {getBranchIcon(branch.id)}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-white">{branch.name}</p>
-                        <p className="truncate font-mono text-[9px] text-[#bef264]">{branch.mastery}</p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Desktop (lg+): Organic Interactive Glowing Skill-Tree Constellation */}
-              <div className="relative mx-auto hidden h-[360px] w-full max-w-[440px] lg:block">
-                {/* Glowing Botanical Sap Veins connecting Core -> 4 Branches */}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 440 360"
-                  className="pointer-events-none absolute inset-0 h-full w-full"
-                  fill="none"
-                >
-                  {[
-                    { idx: 0, d: "M 220 180 C 175 150, 130 110, 96 76" },
-                    { idx: 1, d: "M 220 180 C 265 150, 310 110, 344 76" },
-                    { idx: 2, d: "M 220 180 C 175 215, 130 250, 96 284" },
-                    { idx: 3, d: "M 220 180 C 265 215, 310 250, 344 284" },
-                  ].map((limb) => {
-                    const isActive = limb.idx === activeBranchIdx;
-                    return (
-                      <g key={limb.idx}>
-                        <path
-                          d={limb.d}
-                          stroke={isActive ? "#fde047" : "rgba(110, 231, 183, 0.3)"}
-                          strokeWidth={isActive ? "4" : "2.2"}
-                          strokeLinecap="round"
-                        />
-                        {isActive && (
-                          <path
-                            d={limb.d}
-                            stroke="#ffffff"
-                            strokeWidth="1.5"
-                            strokeDasharray="6 8"
-                            strokeLinecap="round"
-                          />
-                        )}
-                      </g>
+                        {project.name}
+                      </button>
                     );
                   })}
-                  <circle cx="220" cy="180" r="68" stroke="rgba(190, 242, 100, 0.2)" strokeDasharray="4 6" />
-                  <circle cx="220" cy="180" r="118" stroke="rgba(110, 231, 183, 0.12)" />
-                </svg>
-
-                <div className="forest-glass absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-[#bef264]/65 text-center shadow-[0_0_34px_rgba(52,211,153,0.3)]">
-                  <Trees size={20} className="text-[#fde047]" />
-                  <p className="mt-1 font-display text-xs font-bold leading-tight text-white">{journal.treeCoreLabel}</p>
-                  <span className="mt-0.5 font-mono text-[9px] text-[#86efac]">{journal.treeCoreSub}</span>
                 </div>
 
-                {[
-                  "left-2 top-3",
-                  "right-2 top-3",
-                  "left-2 bottom-3",
-                  "right-2 bottom-3",
-                ].map((posCls, idx) => {
-                  const branch = journal.branches[idx];
-                  const isActive = idx === activeBranchIdx;
-                  return (
-                    <button
-                      key={branch.id}
-                      type="button"
-                      onClick={() => {
-                        forestAudio.playWoodChime();
-                        setActiveBranchIdx(idx);
-                      }}
-                      className={`absolute ${posCls} flex w-[184px] items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-all ${
-                        isActive
-                          ? "border-[#fde047] bg-[#065f46]/95 shadow-[0_0_26px_rgba(250,204,21,0.35)] scale-105"
-                          : "forest-glass border-[#6ee7b7]/30 hover:border-[#bef264]/70"
-                      }`}
-                    >
-                      <span
-                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
-                          isActive
-                            ? "bg-gradient-to-br from-[#fde047] to-[#34d399] text-[#042115]"
-                            : "bg-[#042419] text-[#6ee7b7]"
-                        }`}
-                      >
-                        {getBranchIcon(branch.id)}
+                <div className="mt-3.5 rounded-xl border border-[#d4c09e]/75 bg-[#fbf7ee]/80 p-3.5">
+                  <p className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#8a6130]">
+                    {activeProject.tag} · {activeProject.caption}
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-[#4b3b2c] sm:text-[13px]">{activeProject.story}</p>
+                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#decba9]/70 pt-3">
+                    {activeProject.stack.map((item) => (
+                      <span key={item} className="rounded-full bg-[#e9dcc2] px-2 py-1 font-mono text-[10px] font-semibold text-[#51402c]">
+                        {item}
                       </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-white">{branch.name}</p>
-                        <p className="truncate font-mono text-[9.5px] text-[#bef264]">{branch.mastery}</p>
-                      </div>
-                    </button>
-                  );
-                })}
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    forestAudio.playWoodChime();
+                    setDetailProjectIdx(activeProjectIdx);
+                  }}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#8b683b]/70 bg-[#f3e8d1] px-3 py-2 text-xs font-bold text-[#342618] transition hover:bg-[#ead9bb]"
+                >
+                  <BookOpen size={13} />
+                  <span>{isVi ? "Xem chi tiết dự án" : "Read the project details"}</span>
+                </button>
+
+                {(activeProject.href || activeProject.demoHref) && (
+                  <div className="mt-3.5 flex flex-wrap gap-3 pt-1 text-xs font-bold">
+                    {activeProject.href && (
+                      <a
+                        href={activeProject.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-[#2b2016] underline decoration-[#9d7a4a] underline-offset-4 hover:text-[#6e4e24]"
+                      >
+                        <Github size={13} />
+                        <span>GitHub</span>
+                      </a>
+                    )}
+                    {activeProject.demoHref && (
+                      <a
+                        href={activeProject.demoHref}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-[#2b5234] underline decoration-[#588157] underline-offset-4 hover:text-[#1b3822]"
+                      >
+                        <ExternalLink size={13} />
+                        <span>Live Demo</span>
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
 
-              {/* Right: Illuminated Botanical Branch Detail Sheet */}
-              <div className="forest-glass rounded-3xl border-[#bef264]/35 p-4 sm:rounded-[2rem] sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#6ee7b7]/20 pb-2.5 sm:pb-3">
-                  <div>
-                    <h3 className="font-display text-xl font-bold text-white sm:text-2xl">{activeBranch.name}</h3>
-                    <p className="mt-0.5 font-mono text-[11px] text-[#86efac] sm:text-xs">{activeBranch.subtitle}</p>
+              {/* RIGHT PAGE: Warm ink inventory of real languages & tools */}
+              <div className="flex flex-col justify-between p-5 sm:p-7">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#2f5233]">
+                      {journal.cabinInTag}
+                    </span>
+                    <span className="font-mono text-[10px] text-[#7a5a32]">GPA 3.58/4.0</span>
                   </div>
-                  <span className="rounded-full border border-[#fde047]/50 bg-[#fde047]/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#fef08a] sm:px-3 sm:py-1 sm:text-xs">
-                    {activeBranch.mastery}
+
+                  <h3 className="font-display mt-2.5 text-xl font-bold text-[#241b13] sm:text-2xl">
+                    {journal.cabinInLeftTitle}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#4b3b2c]">{journal.cabinInLeftSub}</p>
+
+                  <div className="mt-4 divide-y divide-[#d4c09e]/75">
+                    {journal.deskCraftGroups.map((grp) => (
+                      <div key={grp.label} className="py-3 first:pt-1">
+                        <p className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#7a5a32]">
+                          {grp.label}
+                        </p>
+                        <p className="mt-1 text-xs font-medium leading-relaxed text-[#2b2016] sm:text-[13px]">
+                          {grp.items.join(" · ")}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#cbb590]/75 pt-3.5 text-xs">
+                  <span className="font-medium text-[#4b3b2c]">
+                    {isVi ? "Ngoại ngữ: English (Intermediate)" : "Language: English (Intermediate)"}
                   </span>
-                </div>
-
-                <div className="mt-3 space-y-3 sm:mt-4 sm:space-y-3.5">
-                  {activeBranch.skills.map((sk) => (
-                    <div key={sk.name}>
-                      <div className="flex items-center justify-between text-xs font-semibold text-white">
-                        <span>{sk.name}</span>
-                        <span className="font-mono text-[#fef08a]">{sk.level}%</span>
-                      </div>
-                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#031d14] sm:mt-1.5">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#10b981] via-[#84cc16] to-[#fde047] transition-all duration-500"
-                          style={{ width: `${sk.level}%` }}
-                        />
-                      </div>
-                      <p className="mt-1 text-[10.5px] text-[#a7f3d0]/85 sm:text-[11px]">{sk.note}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-3.5 rounded-2xl border border-[#bef264]/25 bg-[#031d14]/95 p-3 sm:mt-4 sm:p-3.5">
-                  <p className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#fde047] sm:text-[10px]">
-                    {isVi ? "Chứng minh thực chiến" : "Real-World Proof"}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#ecfdf5]/90">{activeBranch.proof}</p>
+                  <button
+                    type="button"
+                    onClick={() => flyToStop(3)}
+                    className="inline-flex items-center gap-1 font-bold text-[#2f5233] hover:underline underline-offset-4"
+                  >
+                    <span>{journal.cabinInNextCta}</span>
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* =========================================================================
-            CLEARING 3 (710m): INTERACTIVE RECRUITER CAMPFIRE Q&A
-           ========================================================================= */}
+        {/* ----------------------------------------------------------------------
+            STOP 3 (710m): ANCIENT MOSSY STONE CASTLE — PINNED REAL POLAROIDS + CANDID Q&A PARCHMENT
+            ---------------------------------------------------------------------- */}
         <div
           ref={(el) => {
             clearingRefs.current[3] = el;
           }}
           data-forest-scroll="true"
           style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}
-          className="absolute inset-0 flex items-start justify-center overflow-y-auto overscroll-contain px-3.5 pb-[108px] pt-[66px] will-change-transform sm:px-6 sm:pb-24 sm:pt-20 lg:items-center"
+          className="absolute inset-x-0 mx-auto max-h-[76dvh] w-full max-w-5xl overflow-y-auto px-3 sm:px-5 will-change-transform"
         >
-          <div className="mx-auto my-auto w-full max-w-6xl">
-            <div className="mb-3 text-center sm:mb-4">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#fbbf24]/45 bg-[#291706]/95 px-3 py-0.5 font-mono text-[10px] font-semibold text-[#fde68a] sm:gap-2 sm:px-3.5 sm:py-1 sm:text-[11px]">
-                <Flame size={12} className="text-[#fb923c]" />
-                {journal.campfireEyebrow}
-              </span>
-              <h2 className="font-display mt-1.5 text-2xl font-semibold tracking-tight text-white [text-shadow:0_6px_22px_rgba(2,18,12,0.85)] sm:mt-2 sm:text-4xl lg:text-5xl">
-                {journal.campfireTitle}{" "}
-                <span className="bg-gradient-to-r from-[#fef08a] via-[#fbbf24] to-[#fb923c] bg-clip-text italic text-transparent">
-                  {journal.campfireHighlight}
+          <div className="grid items-center gap-5 lg:grid-cols-[1.08fr_0.92fr] lg:gap-7">
+            {/* LEFT: 4 Real Competition Photos in Warm Cream Polaroid Mats */}
+            <div>
+              <div className="mb-3 flex items-baseline justify-between gap-2 px-1">
+                <div>
+                  <p className="font-mono text-[10.5px] tracking-[0.2em] text-[#f2dfb9] drop-shadow">
+                    {journal.castleTag}
+                  </p>
+                  <h2 className="forest-headline font-display mt-0.5 text-xl font-bold sm:text-2xl">
+                    {journal.castleTitle}
+                  </h2>
+                  <p className="mt-1 max-w-xl text-xs text-[#f2dfb9]/90 drop-shadow sm:text-[13px]">{journal.castleSub}</p>
+                </div>
+                <span className="hidden font-mono text-[10px] text-[#f2dfb9]/80 sm:inline">
+                  {journal.castlePhotoHint}
                 </span>
-              </h2>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                {journal.castlePhotos.map((card) => (
+                  <button
+                    key={card.title}
+                    type="button"
+                    onClick={() => {
+                      forestAudio.playWoodChime();
+                      onSelectAward(card.awardIndex);
+                    }}
+                    className={`forest-polaroid group relative rounded-xl p-2 pb-2.5 text-left transition-transform duration-300 hover:z-10 hover:rotate-0 hover:scale-[1.04] sm:p-2.5 sm:pb-3 ${card.tilt}`}
+                  >
+                    {/* Tiny translucent paper masking tape at top */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-1.5 left-1/2 h-3 w-10 -translate-x-1/2 rotate-1 bg-[#e5d5b3]/85 shadow-xs"
+                    />
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-[#1a1510]">
+                      <Image
+                        src={media.competitions[card.awardIndex]}
+                        alt={card.title}
+                        fill
+                        sizes="(max-width: 768px) 44vw, 240px"
+                        className={`object-cover ${
+                          card.awardIndex === 1 ? "object-[50%_15%]" : "object-center"
+                        } transition duration-500 group-hover:scale-105`}
+                      />
+                      <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-black/55 text-white opacity-0 transition group-hover:opacity-100">
+                        <Maximize2 size={11} />
+                      </span>
+                    </div>
+                    <p className="mt-2 truncate font-display text-xs font-bold text-[#241b13] sm:text-[13px]">
+                      {card.title}
+                    </p>
+                    <p className="truncate text-[10px] text-[#6d5740] sm:text-[11px]">{card.caption}</p>
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="grid items-stretch gap-3 sm:gap-4 lg:grid-cols-[0.44fr_0.56fr]">
-              {/* Mobile/Tablet (< lg): Compact Wrapping Question Topic Pills */}
-              <div className="flex flex-wrap items-center justify-center gap-1.5 lg:hidden">
-                {journal.qas.map((item, idx) => {
-                  const isActive = idx === activeQaIdx;
+            {/* RIGHT: Personal notes on warm parchment */}
+            <div className="forest-parchment rounded-2xl p-5 sm:p-6">
+              <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#7a5a32]">
+                {journal.castleLettersTitle}
+              </p>
+
+              {/* Concise letter selector */}
+              <div className="mt-3 flex flex-wrap gap-1.5 border-b border-[#cbb590]/65 pb-3">
+                {journal.castleLetters.map((letter, idx) => {
+                  const isSel = idx === activeLetterIdx;
                   return (
                     <button
-                      key={item.id}
+                      key={letter.id}
                       type="button"
                       onClick={() => {
-                        forestAudio.playWoodChime();
-                        setActiveQaIdx(idx);
+                        forestAudio.playCheckpointTick();
+                        setActiveLetterIdx(idx);
                       }}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${
-                        isActive
-                          ? "border-[#fbbf24] bg-gradient-to-r from-[#2c1a08] to-[#093221] text-[#fef08a] shadow-[0_0_16px_rgba(251,146,60,0.3)]"
-                          : "border-[#6ee7b7]/25 bg-[#042117]/95 text-[#a7f3d0]"
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                        isSel
+                          ? "bg-[#2b2016] text-[#f8f1e2]"
+                          : "bg-[#e7dac0]/75 text-[#4f3e2d] hover:bg-[#dcd0b5]"
                       }`}
                     >
-                      <span className="font-mono text-[10px] text-[#fb923c]">Q{idx + 1}</span>
-                      <span>{item.shortTag}</span>
+                      {isVi ? `Ghi chú ${idx + 1}` : `Note ${idx + 1}`}
                     </button>
                   );
                 })}
               </div>
 
-              {/* Desktop (lg+): 5 Full Interview Question Timber Prompts */}
-              <div className="hidden flex-col justify-between gap-2 lg:flex">
-                <p className="px-1 font-mono text-[11px] text-[#fde68a]/85">{journal.campfirePromptHint}</p>
-                {journal.qas.map((item, idx) => {
-                  const isActive = idx === activeQaIdx;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        forestAudio.playWoodChime();
-                        setActiveQaIdx(idx);
-                      }}
-                      className={`group flex items-start gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
-                        isActive
-                          ? "border-[#fbbf24]/85 bg-gradient-to-r from-[#2c1a08]/95 to-[#093221]/95 shadow-[0_0_24px_rgba(251,146,60,0.28)]"
-                          : "forest-glass border-[#6ee7b7]/20 hover:border-[#fbbf24]/55"
-                      }`}
-                    >
-                      <span
-                        className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full font-mono text-[10px] font-bold ${
-                          isActive
-                            ? "bg-gradient-to-br from-[#fde047] to-[#f97316] text-[#1c1005]"
-                            : "bg-[#05291c] text-[#a7f3d0]"
-                        }`}
-                      >
-                        Q{idx + 1}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <span className="font-mono text-[9.5px] uppercase tracking-wider text-[#fbbf24]">
-                          {item.shortTag}
-                        </span>
-                        <p className="mt-0.5 line-clamp-2 text-xs font-semibold text-white">{item.question}</p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+              <h3 className="font-display mt-3.5 text-base font-bold leading-snug text-[#241b13] sm:text-lg">
+                “{activeLetter.title}”
+              </h3>
 
-              {/* Right: Warm Amber-Lit Campfire Conversation Sheet */}
-              <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#fbbf24]/45 bg-gradient-to-br from-[#23170b]/95 via-[#0a2b1f]/95 to-[#041812]/95 p-4 shadow-[0_24px_56px_rgba(2,12,8,0.65)] sm:rounded-[2rem] sm:p-7">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full"
-                  style={{
-                    background: "radial-gradient(circle, rgba(251,146,60,0.24) 0%, transparent 70%)",
-                  }}
-                />
-
-                <div className="relative z-10">
-                  <div className="flex items-center gap-3 border-b border-[#fbbf24]/20 pb-3 sm:pb-3.5">
-                    <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-[#fbbf24]/75 sm:h-12 sm:w-12">
-                      <Image
-                        src={media.avatar}
-                        alt={t.portraitLabel}
-                        fill
-                        sizes="48px"
-                        className="object-cover object-top"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#fef08a] sm:gap-2 sm:text-xs">
-                        <span className="h-2 w-2 shrink-0 rounded-full bg-[#fb923c] firefly-pulse" />
-                        <span className="truncate">{journal.campfireHostRole}</span>
-                      </p>
-                      <p className="mt-0.5 truncate font-mono text-[10px] text-[#a7f3d0]/80 sm:text-[10.5px]">
-                        #{activeQa.shortTag}
-                      </p>
-                    </div>
-                    <MessageSquareQuote size={20} className="ml-auto shrink-0 text-[#fbbf24]/45 sm:h-6 sm:w-6" />
-                  </div>
-
-                  <h3 className="font-display mt-3 text-lg font-semibold leading-snug text-[#fef9c3] sm:mt-4 sm:text-2xl">
-                    “{activeQa.question}”
-                  </h3>
-
-                  <p className="mt-3 text-[13px] leading-relaxed text-[#ecfdf5]/95 sm:mt-4 sm:text-base">
-                    {activeQa.answer}
-                  </p>
-                </div>
-
-                <div className="relative z-10 mt-4 flex flex-wrap items-center gap-1.5 border-t border-[#fbbf24]/15 pt-3 sm:mt-5 sm:gap-2 sm:pt-4">
-                  {activeQa.highlights.map((hl) => (
-                    <span
-                      key={hl}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#fbbf24]/35 bg-[#fbbf24]/10 px-2.5 py-1 text-[11px] font-medium text-[#fde68a] sm:gap-1.5 sm:px-3 sm:text-xs"
-                    >
-                      <Flame size={10} className="text-[#fb923c]" />
-                      <span>{hl}</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
+              <p className="mt-2.5 text-xs leading-relaxed text-[#463628] sm:text-[13.5px]">
+                {activeLetter.body}
+              </p>
             </div>
           </div>
         </div>
 
-        {/* =========================================================================
-            CLEARING 4 (950m): TACTILE OPEN INTERNSHIP PASSPORT & INK STAMPS
-           ========================================================================= */}
+        {/* ----------------------------------------------------------------------
+            STOP 4 (950m): TWILIGHT CAMPFIRE — HEARTFELT PERSONAL LETTER & DIRECT CONTACT
+            ---------------------------------------------------------------------- */}
         <div
           ref={(el) => {
             clearingRefs.current[4] = el;
           }}
           data-forest-scroll="true"
           style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}
-          className="absolute inset-0 flex items-start justify-center overflow-y-auto overscroll-contain px-3.5 pb-[108px] pt-[66px] will-change-transform sm:px-6 sm:pb-24 sm:pt-20 lg:items-center"
+          className="absolute inset-x-0 mx-auto max-h-[76dvh] w-full max-w-2xl overflow-y-auto px-3 sm:px-5 will-change-transform"
         >
-          <div className="mx-auto my-auto w-full max-w-5xl">
-            <div className="mb-2.5 text-center sm:mb-3.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#fde047]/45 bg-[#052c1d]/90 px-3 py-0.5 font-mono text-[10px] font-semibold text-[#fef08a] sm:gap-2 sm:px-3.5 sm:py-1 sm:text-[11px]">
-                <Stamp size={12} className="text-[#fde047]" />
-                {journal.passportEyebrow}
-              </span>
+          <div className="forest-parchment relative rounded-2xl p-6 sm:p-9">
+            <div className="flex items-start justify-between gap-4 border-b border-[#cbb590]/70 pb-4">
+              <div>
+                <p className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#8a5724]">
+                  <Flame size={13} className="text-[#c26d27]" />
+                  {journal.campTag}
+                </p>
+                <h2 className="font-display mt-2 text-2xl font-bold text-[#241b13] sm:text-3xl">
+                  {journal.campSalutation}
+                </h2>
+              </div>
+
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-[#b79464] shadow-sm sm:h-16 sm:w-16">
+                <Image
+                  src={media.avatar}
+                  alt="Trần Minh Chiến"
+                  fill
+                  sizes="64px"
+                  className="object-cover object-[50%_22%]"
+                />
+              </div>
             </div>
 
-            {/* Open Two-Page Dark-Emerald & Gold-Foil Expedition Passport Booklet */}
-            <div className="relative overflow-hidden rounded-3xl border-2 border-[#fde047]/45 bg-gradient-to-br from-[#06291e]/95 via-[#041d15]/95 to-[#03140f] shadow-[0_28px_70px_rgba(1,10,7,0.75)] sm:rounded-[2rem]">
-              {/* Top Embossed Gold Passport Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#fde047]/25 bg-[#fde047]/[0.07] px-4 py-2 font-mono text-[10px] sm:px-5 sm:py-2.5 sm:text-[11px]">
-                <div className="flex items-center gap-1.5 font-bold tracking-[0.12em] text-[#fef08a] sm:gap-2 sm:tracking-[0.18em]">
-                  <ShieldCheck size={13} className="text-[#fde047]" />
-                  <span>{journal.passportHeader}</span>
-                </div>
-                <span className="text-[#a7f3d0]/85">{journal.passportCode}</span>
-              </div>
+            <div className="mt-4 space-y-3 text-xs leading-relaxed text-[#3f3023] sm:text-sm">
+              <p>
+                {journal.campLetterBody}
+              </p>
+              <p className="font-medium text-[#2f5233]">
+                {journal.campAvailability}
+              </p>
+            </div>
 
-              <div className="grid lg:grid-cols-2">
-                {/* LEFT PASSPORT PAGE: Candidate Identity & Direct Actions */}
-                <div className="flex flex-col justify-between border-b border-dashed border-[#fde047]/25 p-4 sm:p-6 lg:border-b-0 lg:border-r">
-                  <div className="flex flex-row items-start gap-3.5 sm:gap-4">
-                    {/* Crisp Rectangular Passport Photo */}
-                    <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl border-2 border-[#fde047]/55 bg-[#02140e] shadow-md sm:h-32 sm:w-28">
-                      <Image
-                        src={media.avatar}
-                        alt={t.portraitLabel}
-                        fill
-                        sizes="120px"
-                        className="object-cover object-top"
-                      />
-                    </div>
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onCopyEmail}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#2a1f15] px-4 py-2.5 text-xs font-bold text-[#f8f1e2] shadow-sm transition hover:bg-[#3f2e1f]"
+              >
+                <Copy size={13} className="text-[#e6b96e]" />
+                <span>chientranminh355@gmail.com</span>
+              </button>
 
-                    <div className="min-w-0 flex-1 space-y-1.5 sm:space-y-2.5">
-                      <div>
-                        <p className="font-mono text-[8.5px] tracking-widest text-[#6ee7b7]/80 sm:text-[9.5px]">
-                          {journal.passportHolderLabel}
-                        </p>
-                        <h3 className="font-display text-lg font-bold text-white sm:text-2xl">{t.portraitLabel}</h3>
-                      </div>
+              <a
+                href="/Tran-Minh-Chien-CV.pdf"
+                download
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#9d7c50] bg-[#efe3cb] px-4 py-2.5 text-xs font-bold text-[#241b13] transition hover:bg-[#e5d4b4]"
+              >
+                <FileDown size={14} />
+                <span>{journal.campDownloadCv}</span>
+              </a>
 
-                      <div>
-                        <p className="font-mono text-[8.5px] tracking-widest text-[#6ee7b7]/80 sm:text-[9.5px]">
-                          {journal.passportRoleLabel}
-                        </p>
-                        <p className="text-xs font-semibold text-[#fef08a] sm:text-sm">{journal.passportRoleVal}</p>
-                      </div>
+              <a
+                href="https://github.com/m-chien"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#b79a70] px-3.5 py-2.5 text-xs font-bold text-[#3f3023] transition hover:bg-[#eadcc3]"
+              >
+                <Github size={14} />
+                <span>@m-chien</span>
+                <ArrowUpRight size={12} />
+              </a>
+            </div>
 
-                      <div>
-                        <p className="font-mono text-[8.5px] tracking-widest text-[#6ee7b7]/80 sm:text-[9.5px]">
-                          {journal.passportBaseLabel}
-                        </p>
-                        <p className="text-[11px] leading-snug text-[#d1fae5]/90 sm:text-xs">{journal.passportBaseVal}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-3 rounded-xl border border-[#34d399]/30 bg-[#064e3b]/35 px-3 py-2 sm:mt-4 sm:px-3.5 sm:py-2.5">
-                    <p className="font-mono text-[8.5px] tracking-widest text-[#6ee7b7]/80 sm:text-[9.5px]">
-                      {journal.passportStatusLabel}
-                    </p>
-                    <p className="mt-0.5 flex items-center gap-2 text-[11px] font-semibold text-[#ecfdf5] sm:text-xs">
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#4ade80] firefly-pulse" />
-                      <span>{journal.passportStatusVal}</span>
-                    </p>
-                  </div>
-
-                  <div className="mt-3.5 flex flex-wrap gap-2 sm:mt-5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        forestAudio.playWoodChime();
-                        onCopyEmail();
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#34d399] to-[#fde047] px-3.5 py-2 text-[11px] font-bold text-[#042115] transition hover:brightness-105 sm:px-4 sm:text-xs"
-                    >
-                      <Copy size={12} />
-                      <span>chientranminh355@gmail.com</span>
-                    </button>
-
-                    <a
-                      href="/Tran-Minh-Chien-CV.pdf"
-                      download
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#fde047]/45 bg-[#064e3b]/65 px-3 py-2 text-[11px] font-semibold text-[#fef08a] transition hover:bg-[#065f46] sm:px-3.5 sm:text-xs"
-                    >
-                      <FileDown size={12} />
-                      <span>{t.downloadCV}</span>
-                    </a>
-
-                    <a
-                      href="https://github.com/m-chien"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#6ee7b7]/35 bg-[#042419] px-3 py-2 text-[11px] font-semibold text-[#ecfdf5] transition hover:border-[#bef264] sm:px-3.5 sm:text-xs"
-                    >
-                      <Github size={12} />
-                      <span>@m-chien</span>
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={onExitForest}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#5eead4]/45 bg-[#083344]/85 px-3 py-2 text-[11px] font-semibold text-[#99f6e4] transition hover:bg-[#0e4a61] sm:px-3.5 sm:text-xs"
-                    >
-                      <Waves size={12} />
-                      <span>{isVi ? "Về Bãi biển" : "Back to Beach"}</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* RIGHT PASSPORT PAGE: 4 Clickable Tilted Vintage Ink Achievement Stamps */}
-                <div className="flex flex-col justify-between p-4 sm:p-6">
-                  <div>
-                    <p className="font-mono text-[10px] font-bold tracking-[0.14em] text-[#fef08a] sm:text-[10.5px] sm:tracking-[0.16em]">
-                      {journal.passportStampsTitle}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-[#a7f3d0]/80 sm:mt-1 sm:text-xs">{journal.passportStampHint}</p>
-                  </div>
-
-                  <div className="mt-3 grid grid-cols-2 gap-2.5 sm:mt-4 sm:gap-3.5">
-                    {journal.stamps.map((stamp) => (
-                      <button
-                        key={stamp.id}
-                        type="button"
-                        onClick={() => {
-                          forestAudio.playWoodChime();
-                          onSelectAward(stamp.awardIndex);
-                        }}
-                        className={`group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-2.5 text-center transition-all hover:scale-105 sm:p-3.5 ${stamp.tilt} ${getStampStyle(
-                          stamp.color
-                        )}`}
-                      >
-                        <span className="font-mono text-[8px] tracking-[0.14em] opacity-80 sm:text-[9px] sm:tracking-[0.2em]">
-                          ★ {stamp.year} ★
-                        </span>
-                        <p className="mt-0.5 font-display text-xs font-extrabold tracking-wide sm:mt-1 sm:text-base">
-                          {stamp.title}
-                        </p>
-                        <p className="mt-0.5 font-mono text-[8.5px] font-bold opacity-90 sm:text-[9.5px]">{stamp.sub}</p>
-                        <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-black/25 px-2 py-0.5 font-mono text-[8.5px] opacity-85 transition group-hover:opacity-100 sm:mt-2 sm:text-[9px]">
-                          <span>{isVi ? "Xem ảnh" : "View photo"}</span>
-                          <ArrowUpRight size={9} />
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="mt-3 hidden border-t border-[#fde047]/20 pt-2.5 font-mono text-[10px] tracking-[0.22em] text-[#6ee7b7]/55 sm:mt-4 sm:block">
-                    P&lt;VNMTRAN&lt;&lt;MINH&lt;CHIEN&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;UTE2026
-                  </div>
-                </div>
-              </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#cbb590]/70 pt-3.5 text-xs">
+              <span className="font-display font-bold text-[#241b13]">
+                — {journal.campSignatureRole}
+              </span>
+              <button
+                type="button"
+                onClick={onExitForest}
+                className="inline-flex items-center gap-1.5 font-semibold text-[#235669] hover:underline underline-offset-4"
+              >
+                <Waves size={13} />
+                <span>{journal.campBackBeach}</span>
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* === LAYER 5: BOTTOM INTERACTIVE FOREST TRAIL COMPASS (0m -> 950m) === */}
+      {detailProject && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="forest-project-detail-title"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#100c08]/80 px-3 py-5 backdrop-blur-[2px] sm:px-6"
+          onClick={() => setDetailProjectIdx(null)}
+        >
+          <article
+            data-forest-scroll="true"
+            className="forest-parchment relative max-h-[88dvh] w-full max-w-4xl overflow-y-auto rounded-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setDetailProjectIdx(null)}
+              aria-label={isVi ? "Đóng chi tiết dự án" : "Close project details"}
+              className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full border border-[#9d7c50]/60 bg-[#f9f1df]/95 text-[#3b2b1b] transition hover:bg-white"
+            >
+              <X size={17} />
+            </button>
+
+            <div className="grid lg:grid-cols-[1.02fr_0.98fr]">
+              <div className="relative min-h-56 overflow-hidden bg-[#241b13] sm:min-h-80">
+                <Image
+                  src={media.projects[detailProject.id]}
+                  alt={detailProject.name}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#17100a]/85 to-transparent p-5 pt-16 text-[#fff8e9] sm:p-7 sm:pt-20">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#f2cf94]">
+                    {detailProject.tag}
+                  </p>
+                  <h2 id="forest-project-detail-title" className="font-display mt-1 text-2xl font-bold sm:text-3xl">
+                    {detailProject.name}
+                  </h2>
+                  <p className="mt-1 text-sm text-[#fff3d7]/90">{detailProject.caption}</p>
+                </div>
+              </div>
+
+              <div className="flex flex-col p-5 sm:p-7">
+                <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#7a5a32]">
+                  {isVi ? "Sổ tay dự án" : "Project field note"}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-[#463628]">{detailProject.story}</p>
+
+                <div className="mt-5 border-y border-[#cbb590]/70 py-4">
+                  <p className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#7a5a32]">
+                    {isVi ? "Công nghệ sử dụng" : "Built with"}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {detailProject.stack.map((item) => (
+                      <span key={item} className="rounded-full bg-[#e9dcc2] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#51402c]">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-wrap gap-2.5">
+                  {detailProject.href && (
+                    <a
+                      href={detailProject.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#2a1f15] px-4 py-2.5 text-xs font-bold text-[#f8f1e2] transition hover:bg-[#3d2d1e]"
+                    >
+                      <Github size={14} />
+                      <span>GitHub</span>
+                    </a>
+                  )}
+                  {detailProject.demoHref && (
+                    <a
+                      href={detailProject.demoHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#9d7c50] bg-[#efe3cb] px-4 py-2.5 text-xs font-bold text-[#241b13] transition hover:bg-[#e5d4b4]"
+                    >
+                      <ExternalLink size={14} />
+                      <span>{isVi ? "Mở bản chạy thử" : "Open live demo"}</span>
+                    </a>
+                  )}
+                  {!detailProject.href && !detailProject.demoHref && (
+                    <p className="text-xs leading-relaxed text-[#6b5540]">
+                      {isVi ? "Dự án này hiện được lưu trong hồ sơ thành tích của mình." : "This project is documented in my achievement portfolio."}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      )}
+
+      {/* === LAYER 5: WARM TIMBER BOTTOM TRAIL COMPASS (0m -> 950m) === */}
       <nav
-        aria-label={isVi ? "La bàn lối mòn rừng 3D" : "3D Forest Trail Compass"}
+        aria-label={isVi ? "La bàn đường rừng" : "Forest trail compass"}
         className="fixed bottom-3 left-1/2 z-50 flex w-[min(94vw,700px)] -translate-x-1/2 flex-col items-center gap-1.5 sm:bottom-3.5"
       >
         <div
-          className={`pointer-events-none inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-[9.5px] transition-all duration-300 sm:gap-2 sm:text-[10px] ${
+          className={`pointer-events-none inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-[9.5px] transition-colors duration-300 sm:gap-2 sm:text-[10px] ${
             isPausedAtStop
-              ? "border-[#bef264]/45 bg-[#042419]/95 text-[#fef08a]"
-              : "border-[#6ee7b7]/25 bg-[#042419]/80 text-[#a7f3d0]/90"
+              ? "border-[#e6b96e]/45 bg-[#1b140e]/92 text-[#f6e4bf]"
+              : "border-[#e2c89c]/25 bg-[#1b140e]/82 text-[#d9c7aa]"
           }`}
         >
           <span
             className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-              isPausedAtStop ? "bg-[#fde047] shadow-[0_0_8px_#fde047]" : "animate-ping bg-[#34d399]"
+              isPausedAtStop ? "bg-[#e6b96e]" : "animate-ping bg-[#a3c293]"
             }`}
           />
           <span className="truncate sm:hidden">
-            {isPausedAtStop
-              ? `${currentClearingInfo.dist} · ${currentClearingInfo.name}`
-              : `${hudMeters}m / 950m`}
+            {isPausedAtStop ? (
+              `${currentClearingInfo.dist} · ${currentClearingInfo.short}`
+            ) : (
+              <>
+                <span ref={bottomMobileMetersRef}>0m</span> / 950m
+              </>
+            )}
           </span>
           <span className="hidden truncate sm:inline">
-            {isPausedAtStop
-              ? activeStop < clearings.length - 1
-                ? isVi
-                  ? `Điểm dừng ${currentClearingInfo.dist} · ${currentClearingInfo.name} · Lăn tiếp để đi sâu`
-                  : `Stopped at ${currentClearingInfo.dist} · ${currentClearingInfo.name} · Scroll to continue`
-                : isVi
-                ? `Điểm dừng cuối ${currentClearingInfo.dist} · ${currentClearingInfo.name}`
-                : `Final stop ${currentClearingInfo.dist} · ${currentClearingInfo.name}`
-              : isVi
-              ? `Đang tiến sâu vào rừng · ${hudMeters}m / 950m`
-              : `Gliding deeper into forest · ${hudMeters}m / 950m`}
+            {isPausedAtStop ? (
+              activeStop < clearings.length - 1 ? (
+                isVi ? (
+                  `${currentClearingInfo.dist} · ${currentClearingInfo.name} · Lăn tiếp để đi sâu`
+                ) : (
+                  `${currentClearingInfo.dist} · ${currentClearingInfo.name} · Scroll to continue`
+                )
+              ) : isVi ? (
+                `${currentClearingInfo.dist} · ${currentClearingInfo.name}`
+              ) : (
+                `${currentClearingInfo.dist} · ${currentClearingInfo.name}`
+              )
+            ) : (
+              <>
+                {isVi ? "Đang bước dọc đường rừng · " : "Walking deeper into the woods · "}
+                <span ref={bottomDesktopMetersRef}>0m</span> / 950m
+              </>
+            )}
           </span>
         </div>
 
@@ -1422,24 +1330,24 @@ export function ForestRealm({
             type="button"
             disabled={activeStop === 0}
             onClick={() => flyToStop(activeStop - 1)}
-            aria-label={isVi ? "Lùi lại trảng trước" : "Previous clearing"}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#6ee7b7]/25 bg-[#042419]/75 text-[#ecfdf5] transition hover:border-[#bef264] disabled:opacity-30"
+            aria-label={isVi ? "Điểm dừng trước" : "Previous stop"}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#e2c89c]/25 bg-[#241b13] text-[#f7f0e2] transition hover:border-[#e6b96e] disabled:opacity-30"
           >
             <ChevronLeft size={15} />
           </button>
 
           <div className="relative flex flex-1 items-center justify-between px-1">
-            <div className="pointer-events-none absolute left-3 right-3 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-[#6ee7b7]/20">
+            <div className="pointer-events-none absolute left-3 right-3 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-[#e2c89c]/20">
               <div
                 ref={progressBarRef}
-                className="h-full rounded-full bg-gradient-to-r from-[#34d399] via-[#a3e635] to-[#fde047] shadow-[0_0_12px_rgba(190,242,100,0.85)]"
-                style={{ width: "0%" }}
+                className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#a9c497] via-[#e6b96e] to-[#f4d7a1] will-change-transform"
+                style={{ transform: "scaleX(0)" }}
               />
             </div>
 
             {clearings.map((cl, idx) => {
               const isCurrent = idx === activeStop;
-              const isPassed = hudMeters >= cl.z - 25;
+              const isPassed = idx < activeStop;
               return (
                 <button
                   key={cl.id}
@@ -1450,15 +1358,15 @@ export function ForestRealm({
                   <span
                     className={`h-3 w-3 rounded-full border transition-all duration-300 ${
                       isCurrent
-                        ? "scale-125 border-[#fef08a] bg-[#fde047] shadow-[0_0_14px_rgba(253,224,71,0.95)]"
+                        ? "scale-125 border-[#fbf0d8] bg-[#e6b96e]"
                         : isPassed
-                        ? "border-[#6ee7b7] bg-[#34d399]"
-                        : "border-[#6ee7b7]/40 bg-[#042419] group-hover:border-[#bef264]"
+                        ? "border-[#c2d4b4] bg-[#8eb07c]"
+                        : "border-[#e2c89c]/40 bg-[#1d150f] group-hover:border-[#e6b96e]"
                     }`}
                   />
                   <span
                     className={`hidden font-mono text-[10px] font-semibold transition sm:inline ${
-                      isCurrent ? "text-[#fef08a]" : "text-[#a7f3d0]/75 group-hover:text-white"
+                      isCurrent ? "text-[#f8e4bc]" : "text-[#d6c3a5]/75 group-hover:text-white"
                     }`}
                   >
                     {cl.short}
@@ -1472,8 +1380,8 @@ export function ForestRealm({
             type="button"
             disabled={activeStop === clearings.length - 1}
             onClick={() => flyToStop(activeStop + 1)}
-            aria-label={isVi ? "Tiến tới trảng kế tiếp" : "Next clearing"}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#6ee7b7]/25 bg-[#042419]/75 text-[#ecfdf5] transition hover:border-[#bef264] disabled:opacity-30"
+            aria-label={isVi ? "Điểm dừng kế tiếp" : "Next stop"}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#e2c89c]/25 bg-[#241b13] text-[#f7f0e2] transition hover:border-[#e6b96e] disabled:opacity-30"
           >
             <ChevronRight size={15} />
           </button>

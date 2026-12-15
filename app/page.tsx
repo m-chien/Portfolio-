@@ -9,6 +9,7 @@ import {
   Code2,
   Command,
   Copy,
+  Cpu,
   FileDown,
   Github,
   GraduationCap,
@@ -49,6 +50,7 @@ import {
   KelpPearlVoyage,
   ObservatoryAndPearlVault,
 } from "./components/OceanSections";
+import { OceanSkillsReef } from "./components/OceanSkillsReef";
 import { ProjectBubbles } from "./components/ProjectBubbles";
 
 function useDeviceGyroscope() {
@@ -163,11 +165,12 @@ function AquariumNav({
       : `Depth ${altitude}m`;
 
   const links = [
-    [t.nav[0], "#projects"],
-    [t.nav[1], "#journey"],
-    [t.nav[2], "#activity"],
-    [t.nav[3], "#about"],
-    [t.nav[4], "#contact"],
+    [t.nav[0], "#skills"],
+    [t.nav[1], "#projects"],
+    [t.nav[2], "#journey"],
+    [t.nav[3], "#activity"],
+    [t.nav[4], "#about"],
+    [t.nav[5], "#contact"],
   ] as const;
 
   return (
@@ -201,7 +204,7 @@ function AquariumNav({
           </div>
         </a>
 
-        <div className="hidden items-center gap-7 lg:flex">
+        <div className="hidden items-center gap-5 lg:flex xl:gap-7">
           {links.map(([label, href]) => (
             <a
               key={label}
@@ -480,8 +483,8 @@ function SeabedFooter({
           <span>{t.footerStatus}</span>
         </div>
 
-        <h2 className="font-display mt-6 text-[clamp(2.5rem,6.5vw,5.4rem)] font-semibold leading-[1.08] tracking-tight text-[var(--text)] drop-shadow-[0_10px_30px_rgba(1,16,30,0.4)]">
-          {t.footerTitle} <span className="aqua-headline italic">{t.footerHighlight}</span> {t.footerEnd}
+        <h2 className="font-display mt-6 text-[clamp(2.4rem,6vw,5rem)] font-bold leading-[1.08] tracking-tight text-[var(--text)] drop-shadow-[0_10px_30px_rgba(1,16,30,0.4)]">
+          {t.footerTitle} <span className="aqua-headline">{t.footerHighlight}</span> {t.footerEnd}
         </h2>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5">
@@ -510,10 +513,10 @@ function SeabedFooter({
           <a
             href="#top"
             title={t.surfaceBtn}
-            className="water-bubble grid h-12 w-12 place-items-center text-[var(--text)] transition hover:scale-110"
+            className="aqua-control grid h-12 w-12 place-items-center rounded-full text-[var(--text)] transition hover:-translate-y-0.5 hover:border-[#6ee7d8]"
             aria-label={t.surfaceBtn}
           >
-            <ArrowUp size={18} className="text-[#5eead4]" />
+            <ArrowUp size={18} className="text-[var(--accent-text)]" />
           </a>
         </div>
       </motion.div>
@@ -625,9 +628,19 @@ function CommandPalette({
       action: () => navigateTo("#top"),
     },
     {
+      id: "nav-skills",
+      title: isVi ? "Kỹ năng, Ngôn ngữ & Công cụ" : "Skills, Languages & Tools",
+      subtitle: isVi
+        ? "25m · Java, TypeScript, Python, Spring Boot, Next.js, SQL Server, Redis, Docker"
+        : "25m · Java, TypeScript, Python, Spring Boot, Next.js, SQL Server, Redis, Docker",
+      badge: "CV Stack",
+      icon: <Cpu size={16} className="text-[#38bdf8]" />,
+      action: () => navigateTo("#skills"),
+    },
+    {
       id: "nav-projects",
       title: isVi ? "Bong bóng Dự án" : "Floating Project Bubbles",
-      subtitle: isVi ? "45m · Chạm làm vỡ bong bóng khám phá 6 dự án" : "45m · Pop bubbles to explore 6 projects",
+      subtitle: isVi ? "55m · Chạm làm vỡ bong bóng khám phá 6 dự án" : "55m · Pop bubbles to explore 6 projects",
       icon: <Code2 size={16} className="text-[#2dd4bf]" />,
       action: () => navigateTo("#projects"),
     },
@@ -888,6 +901,7 @@ export default function Home() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeSkill, setActiveSkill] = useState<string | null>(null);
   const transitionTimersRef = useRef<number[]>([]);
+  const savedOceanScrollRef = useRef(0);
 
   const gyro = useDeviceGyroscope();
   useOceanSoundscape(soundEnabled && realm === "ocean");
@@ -897,6 +911,10 @@ export default function Home() {
     if (nextRealm === realm || transitionPhase !== "idle") return;
     transitionTimersRef.current.forEach((id) => window.clearTimeout(id));
     transitionTimersRef.current = [];
+
+    if (nextRealm === "forest") {
+      savedOceanScrollRef.current = window.scrollY;
+    }
 
     setTransitionTarget(nextRealm);
     setTransitionPhase("closing");
@@ -912,6 +930,7 @@ export default function Home() {
       if (nextRealm === "ocean") {
         forestAudio.setEnabled(false);
         if (soundEnabled) oceanAudio.unlockAndStart(true);
+        window.requestAnimationFrame(() => window.scrollTo(0, savedOceanScrollRef.current));
       } else {
         oceanAudio.unlockAndStart(false);
       }
@@ -1007,51 +1026,64 @@ export default function Home() {
         />
       )}
 
-      {/* Zone 0: 235vh Sticky Sunlit Beach -> Over-Under Split-Shot Ocean Plunge Portal + Left Coconut Palm Forest Portal */}
-      <BeachHero
-        language={language}
-        onCopyEmail={handleCopyEmail}
-        onEnterForest={() => switchRealm("forest")}
-        paused={realm === "forest"}
-        gyro={gyro}
-      />
+      {/* Entire Beach & Oceanarium Realm — hidden completely via display:none while in 3D Forest so ZERO background CSS animations consume GPU! */}
+      <div className={realm === "forest" ? "hidden" : "block"}>
+        {/* Zone 0: 235vh Sticky Sunlit Beach -> Over-Under Split-Shot Ocean Plunge Portal + Left Coconut Palm Forest Portal */}
+        <BeachHero
+          language={language}
+          onCopyEmail={handleCopyEmail}
+          onEnterForest={() => switchRealm("forest")}
+          paused={realm === "forest"}
+          gyro={gyro}
+        />
 
-      <CurrentBridge depthLabel={zones[1].depth} zoneName={zones[1].name} wildlife={zones[1].wildlife} />
+        <CurrentBridge depthLabel={zones[1].depth} zoneName={zones[1].name} wildlife={zones[1].wildlife} />
 
-      {/* Zone 1: Giant Floating Project Water Bubbles that POP Open! */}
-      <ProjectBubbles
-        language={language}
-        theme={theme}
-        activeSkill={activeSkill}
-        onToggleSkill={handleToggleSkill}
-      />
+        {/* Zone 1: Tech Coral Reef — Complete Languages, Frameworks, Databases & Tools Showcase */}
+        <OceanSkillsReef
+          language={language}
+          theme={theme}
+          activeSkill={activeSkill}
+          onToggleSkill={handleToggleSkill}
+        />
 
-      <CurrentBridge depthLabel={zones[2].depth} zoneName={zones[2].name} wildlife={zones[2].wildlife} />
+        <CurrentBridge depthLabel={zones[2].depth} zoneName={zones[2].name} wildlife={zones[2].wildlife} />
 
-      {/* Zone 2: Kelp Cathedral & Interactive Depth-Pearl Voyage */}
-      <KelpPearlVoyage
-        language={language}
-        theme={theme}
-        activeSkill={activeSkill}
-        onToggleSkill={(s) => handleToggleSkill(s)}
-      />
+        {/* Zone 2: Giant Floating Project Water Bubbles that POP Open! */}
+        <ProjectBubbles
+          language={language}
+          theme={theme}
+          activeSkill={activeSkill}
+          onToggleSkill={handleToggleSkill}
+        />
 
-      <CurrentBridge depthLabel={zones[3].depth} zoneName={zones[3].name} wildlife={zones[3].wildlife} />
+        <CurrentBridge depthLabel={zones[3].depth} zoneName={zones[3].name} wildlife={zones[3].wildlife} />
 
-      {/* Zone 3: Bioluminescent Jelly-Orbs, Plankton Reef & Concentric Sonar Radar */}
-      <BioluminescentSonarReef language={language} theme={theme} />
+        {/* Zone 3: Kelp Cathedral & Interactive Depth-Pearl Voyage */}
+        <KelpPearlVoyage
+          language={language}
+          theme={theme}
+          activeSkill={activeSkill}
+          onToggleSkill={(s) => handleToggleSkill(s)}
+        />
 
-      <CurrentBridge depthLabel={zones[4].depth} zoneName={zones[4].name} wildlife={zones[4].wildlife} />
+        <CurrentBridge depthLabel={zones[4].depth} zoneName={zones[4].name} wildlife={zones[4].wildlife} />
 
-      {/* Zone 4: Open-Water Submarine Porthole & Sculpted Pearl Awards Constellation */}
-      <ObservatoryAndPearlVault
-        language={language}
-        theme={theme}
-        onSelectAward={setSelectedCompetition}
-      />
+        {/* Zone 4: Bioluminescent Jelly-Orbs, Plankton Reef & Concentric Sonar Radar */}
+        <BioluminescentSonarReef language={language} theme={theme} />
 
-      {/* Zone 5: Open-Water Seabed Sanctuary Footer */}
-      <SeabedFooter language={language} theme={theme} onCopyEmail={handleCopyEmail} />
+        <CurrentBridge depthLabel={zones[5].depth} zoneName={zones[5].name} wildlife={zones[5].wildlife} />
+
+        {/* Zone 5: Open-Water Submarine Porthole & Sculpted Pearl Awards Constellation */}
+        <ObservatoryAndPearlVault
+          language={language}
+          theme={theme}
+          onSelectAward={setSelectedCompetition}
+        />
+
+        {/* Zone 5: Open-Water Seabed Sanctuary Footer */}
+        <SeabedFooter language={language} theme={theme} onCopyEmail={handleCopyEmail} />
+      </div>
 
       {/* Version 2: True 3D Z-Axis Tropical Rainforest Expedition (Entered via Left Coconut Palm!) */}
       {realm === "forest" && (

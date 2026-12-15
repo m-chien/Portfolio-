@@ -18,11 +18,14 @@ export type Theme = "dark" | "light";
 
 export const aquariumAssets = {
   beachShore: "/aquarium/beach-shore.jpg",
+  coconutPalm: "/aquarium/coconut-palm.png",
   heroScene: "/aquarium/hero-oceanarium.jpg",
   coralGallery: "/aquarium/coral-gallery.jpg",
   kelpForest: "/aquarium/kelp-forest.jpg",
   biolumReef: "/aquarium/biolum-jellyfish.jpg",
   seabed: "/aquarium/seabed-sanctuary.jpg",
+  reefArchFg: "/aquarium/reef-arch-fg.webp",
+  kelpFrameFg: "/aquarium/kelp-frame-fg.webp",
   fishBetta: "/aquarium/fish-betta.jpg",
   fishReef: "/aquarium/fish-reef.jpg",
   fishTurtle: "/aquarium/fish-turtle.jpg",
@@ -32,25 +35,34 @@ export const aquariumAssets = {
 } as const;
 
 export const forestAssets = {
+  sunbeams: "/forest/forest-sunbeams.jpg",
+  cabinOutside: "/forest/forest-cabin-outside.jpg",
+  cabinInside: "/forest/forest-cabin-inside.jpg",
+  castle: "/forest/forest-castle.jpg",
+  campfire: "/forest/forest-campfire.jpg",
   entrance: "/forest/forest-entrance.jpg",
   canopy: "/forest/forest-canopy.jpg",
   twilight: "/forest/forest-twilight.jpg",
+  portalStone: "/forest/portal-stone.webp",
+  portalCabinDoor: "/forest/portal-cabin-door.webp",
+  portalFoliage: "/forest/portal-foliage.webp",
+  portalRoots: "/forest/portal-roots.webp",
 } as const;
 
 export const forestClearings = {
   vi: [
-    { id: "gate", z: 0, dist: "0m", short: "Cổng rừng", name: "Cổng Thám Hiểm Kỹ Sư", ambience: "Thác nắng sớm & Chim rừng" },
-    { id: "blueprints", z: 230, dist: "230m", short: "Kiến trúc", name: "Sơ Đồ Kiến Trúc Hệ Thống", ambience: "Bướm xanh & Tia nắng tán" },
-    { id: "skilltree", z: 470, dist: "470m", short: "Cây kỹ năng", name: "Cổ Thụ Kỹ Năng RPG", ambience: "Rừng dương xỉ nguyên sinh" },
-    { id: "campfire", z: 710, dist: "710m", short: "Lửa trại Q&A", name: "Lửa Trại Hỏi Đáp Nhanh", ambience: "Chạng vạng & Đom đóm sáng" },
-    { id: "passport", z: 950, dist: "950m", short: "Hộ chiếu", name: "Hộ Chiếu Thực Tập & Liên Hệ", ambience: "Sương đêm huyền ảo" },
+    { id: "gate", z: 0, dist: "0m", short: "Cổng đá", name: "Cổng Đá Rêu Bìa Rừng", ambience: "Nắng sớm & Chim rừng" },
+    { id: "cabin-outside", z: 230, dist: "230m", short: "Túp lều", name: "Túp Lều Gỗ Bên Suối", ambience: "Khói bếp & Suối róc rách" },
+    { id: "cabin-inside", z: 470, dist: "470m", short: "Trong lều", name: "Bàn Sổ Tay Trong Túp Lều", ambience: "Đèn dầu ấm & Gỗ thông" },
+    { id: "castle", z: 710, dist: "710m", short: "Lâu đài", name: "Lâu Đài Đá Rêu Cổ Kính", ambience: "Phòng lưu trữ thành tích" },
+    { id: "campfire", z: 950, dist: "950m", short: "Lửa trại", name: "Bãi Lửa Trại Đêm & Liên Hệ", ambience: "Lửa ấm & Đom đóm rừng" },
   ],
   en: [
-    { id: "gate", z: 0, dist: "0m", short: "Gate", name: "Engineer's Field Gate", ambience: "Waterfall & Songbirds" },
-    { id: "blueprints", z: 230, dist: "230m", short: "Blueprints", name: "System Architecture Lab", ambience: "Blue Morphos & Sunbeams" },
-    { id: "skilltree", z: 470, dist: "470m", short: "Skill Tree", name: "Ancient RPG Skill Tree", ambience: "Emerald Fern Cathedral" },
-    { id: "campfire", z: 710, dist: "710m", short: "Campfire Q&A", name: "Recruiter Campfire Q&A", ambience: "Twilight & Fireflies" },
-    { id: "passport", z: 950, dist: "950m", short: "Passport", name: "Internship Passport", ambience: "Misty Enchanted Woods" },
+    { id: "gate", z: 0, dist: "0m", short: "Gate", name: "Mossy Forest Gate", ambience: "Morning sunbeams & birdsong" },
+    { id: "cabin-outside", z: 230, dist: "230m", short: "Cabin", name: "Timber Cabin by the Creek", ambience: "Woodsmoke & forest stream" },
+    { id: "cabin-inside", z: 470, dist: "470m", short: "Inside", name: "Inside the Explorer's Cabin", ambience: "Warm lantern & field notebook" },
+    { id: "castle", z: 710, dist: "710m", short: "Castle", name: "Mossy Stone Castle Hall", ambience: "Pinned memories & candid Q&A" },
+    { id: "campfire", z: 950, dist: "950m", short: "Campfire", name: "Twilight Campfire & Letter", ambience: "Warm embers & fireflies" },
   ],
 } as const;
 
@@ -73,21 +85,26 @@ export function doesSkillMatch(targetSkill: string | null, skillList: readonly s
   return skillList.some((s) => {
     const item = s.toLowerCase().trim();
     if (item === q || item.includes(q) || q.includes(item)) return true;
-    if (q === "java" && item.includes("java")) return true;
-    if (q === "next.js" && (item.includes("next") || item.includes("react"))) return true;
-    if (q === "react" && (item.includes("react") || item.includes("next"))) return true;
+    if ((q === "java" || q.includes("spring")) && (item.includes("java") || item.includes("spring"))) return true;
+    if ((q === "next.js" || q === "react" || q === "react.js") && (item.includes("next") || item.includes("react"))) return true;
+    if ((q === "typescript" || q === "javascript") && (item.includes("typescript") || item.includes("next") || item.includes("react"))) return true;
     if (q === "python" && item.includes("python")) return true;
-    if ((q === "sql server" || q === "sql") && (item.includes("sql") || item.includes("database"))) return true;
+    if ((q === "sql server" || q === "sql" || q === "postgresql") && (item.includes("sql") || item.includes("database"))) return true;
     if (
-      q === "assistive ai" &&
-      (item.includes("assistive") || item.includes("ai") || item.includes("glasses") || item.includes("surf"))
+      (q === "assistive ai" || q.includes("cloudflare") || q.includes("ai")) &&
+      (item.includes("assistive") || item.includes("ai") || item.includes("glasses") || item.includes("surf") || item.includes("cloudflare"))
     ) {
       return true;
     }
-    if (q === "websockets" && (item.includes("websocket") || item.includes("real-time") || item.includes("chat"))) {
+    if (
+      (q.includes("websocket") || q.includes("stomp") || q === "jwt" || q === "redis" || q === "minio") &&
+      (item.includes("websocket") || item.includes("stomp") || item.includes("real-time") || item.includes("jwt") || item.includes("redis") || item.includes("minio"))
+    ) {
       return true;
     }
-    if (q === "tailwind css" && (item.includes("tailwind") || item.includes("css"))) return true;
+    if ((q === "spring security" || q === "restful apis" || q.includes("jpa") || q.includes("hibernate")) && (item.includes("spring") || item.includes("java"))) return true;
+    if (q === "zustand" && (item.includes("zustand") || item.includes("analyst") || item.includes("ai workspace"))) return true;
+    if (q === "tailwind css" && (item.includes("tailwind") || item.includes("css") || item.includes("next") || item.includes("react"))) return true;
     return false;
   });
 }
@@ -95,7 +112,8 @@ export function doesSkillMatch(targetSkill: string | null, skillList: readonly s
 export const oceanZones = {
   vi: [
     { id: "top", name: "Bãi biển Nắng vàng", depth: "+5m", short: "Bãi biển", wildlife: "Chim hải âu & Sóng biển" },
-    { id: "projects", name: "Hành lang Kính Dự án", depth: "-45m", short: "Dự án", wildlife: "Cá thần tiên & Cá rạn san hô" },
+    { id: "skills", name: "Dòng Hải Lưu Công Nghệ", depth: "-25m", short: "Kỹ năng", wildlife: "Ngôn ngữ, Framework & Công cụ" },
+    { id: "projects", name: "Hành lang Kính Dự án", depth: "-55m", short: "Dự án", wildlife: "Cá thần tiên & Cá rạn san hô" },
     { id: "journey", name: "Rừng Tảo Hải trình", depth: "-160m", short: "Hải trình", wildlife: "Cá đuối Manta & Rùa biển xanh" },
     { id: "activity", name: "Tầng Sứa Phát quang", depth: "-340m", short: "Hoạt động", wildlife: "Sứa mặt trăng & Cá phát sáng" },
     { id: "about", name: "Khoang Quan sát & Thành tích", depth: "-560m", short: "Hồ sơ", wildlife: "Cá đuối đại dương & Sứa biển sâu" },
@@ -103,7 +121,8 @@ export const oceanZones = {
   ],
   en: [
     { id: "top", name: "Sunlit Sandy Beach", depth: "+5m", short: "Beach", wildlife: "Soaring Seagulls & Surf Waves" },
-    { id: "projects", name: "Glass Gallery Tanks", depth: "-45m", short: "Projects", wildlife: "Emperor Angelfish & Reef Tangs" },
+    { id: "skills", name: "Tech Ocean Current", depth: "-25m", short: "Skills", wildlife: "Languages, Frameworks & Tools" },
+    { id: "projects", name: "Glass Gallery Tanks", depth: "-55m", short: "Projects", wildlife: "Emperor Angelfish & Reef Tangs" },
     { id: "journey", name: "Kelp Forest Voyage", depth: "-160m", short: "Voyage", wildlife: "Oceanic Manta Ray & Sea Turtle" },
     { id: "activity", name: "Bioluminescent Reef", depth: "-340m", short: "Activity", wildlife: "Moon Jellyfish & Luminous Betta" },
     { id: "about", name: "Observatory & Pearls", depth: "-560m", short: "Profile", wildlife: "Deep Manta & Crystal Jellyfish" },
@@ -130,7 +149,7 @@ export const projectMeta = {
     category: "fullstack",
     depthTag: "84m · Rạn San Hô",
     depthTagEn: "84m · Coral Tank",
-    stack: ["Next.js", "Java Spring", "SQL Server"],
+    stack: ["Next.js", "TypeScript", "Java Spring Boot", "SQL Server"],
     links: [
       { label: "GitHub", href: "https://github.com/m-chien/TreeAffiliateWebsite", kind: "github" as const },
     ],
@@ -139,21 +158,21 @@ export const projectMeta = {
     category: "product",
     depthTag: "102m · Dòng Hải Lưu",
     depthTagEn: "102m · Pelagic Tank",
-    stack: ["React", "E-commerce", "Tailwind CSS"],
+    stack: ["React.js", "JavaScript", "Tailwind CSS"],
     links: [] as readonly { label: string; href: string; kind: "github" | "demo" }[],
   },
   connect: {
     category: "fullstack",
     depthTag: "118m · Tầng Sóng Âm",
     depthTagEn: "118m · Sonar Tank",
-    stack: ["Next.js", "WebSockets", "Java"],
+    stack: ["Spring Boot", "WebSocket/STOMP", "JWT", "Redis", "MinIO", "Next.js"],
     links: [{ label: "GitHub", href: "https://github.com/m-chien/messenger-web", kind: "github" as const }],
   },
   analyst: {
     category: "ai",
     depthTag: "135m · Hốc Ánh Sáng",
     depthTagEn: "135m · Deep Tank",
-    stack: ["Next.js", "AI Workspace", "PostgreSQL"],
+    stack: ["Next.js", "TypeScript", "Zustand", "Cloudflare Workers AI", "PostgreSQL"],
     links: [
       { label: "GitHub", href: "https://github.com/m-chien/AI-Requirements-Analyst", kind: "github" as const },
       { label: "Live demo", href: "https://ai-requirements-analyst-sqyt.vercel.app/", kind: "demo" as const },
@@ -180,7 +199,7 @@ export const projectFilters = {
 
 export const copy = {
   en: {
-    nav: ["Projects", "Voyage", "Activity", "Story & Awards", "Contact"],
+    nav: ["Skills", "Projects", "Voyage", "Activity", "Story & Awards", "Contact"],
     talk: "Contact",
     menu: "Open menu",
     light: "Switch to Sunlit Lagoon",
@@ -327,7 +346,7 @@ export const copy = {
     close: "Close preview",
   },
   vi: {
-    nav: ["Bể dự án", "Hải trình", "Hoạt động", "Hồ sơ & Thành tích", "Liên hệ"],
+    nav: ["Kỹ năng", "Bể dự án", "Hải trình", "Hoạt động", "Hồ sơ & Thành tích", "Liên hệ"],
     talk: "Liên hệ",
     menu: "Mở menu",
     light: "Chuyển sang Hồ Nắng sớm",
