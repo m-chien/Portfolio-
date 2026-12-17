@@ -76,12 +76,12 @@ export interface ForestStoryLocale {
 
 export const forestJournalData: Record<Language, ForestStoryLocale> = {
   vi: {
-    gateEyebrow: "0m · Lối vào khu rừng nhỏ",
+    gateEyebrow: "PORTFOLIO · FULL-STACK / WEB DEVELOPER",
     gateGreeting: "Chào bạn, mình là Trần Minh Chiến.",
     gateIntro:
-      "Nếu bên biển là nơi trưng bày sản phẩm, thì lối mòn rừng này dẫn bạn ghé thăm túp lều gỗ nơi mình học và viết code, qua lâu đài đá lưu giữ những kỷ niệm thi đấu, rồi ngồi xuống bên đống lửa trại lúc hoàng hôn.",
-    gateCta: "Đi theo lối mòn tới túp lều",
-    gateHint: "Lăn chuột nhẹ để bước sâu vào rừng — tự dừng êm ở mỗi địa điểm",
+      "Portfolio của một sinh viên CNTT tập trung vào Java Spring Boot, Next.js và những sản phẩm đã làm. Đi theo lối mòn để xem dự án, kỹ năng và các cột mốc nổi bật.",
+    gateCta: "Xem dự án & kỹ năng",
+    gateHint: "Cuộn hoặc dùng các mốc bên dưới để đi qua từng phần",
 
     cabinExtTag: "230m · Túp lều gỗ giữa rừng",
     cabinExtTitle: "Góc trú ẩn nhỏ của một sinh viên CNTT yêu làm sản phẩm.",
@@ -208,12 +208,12 @@ export const forestJournalData: Record<Language, ForestStoryLocale> = {
     campBackBeach: "Trở về Bãi biển",
   },
   en: {
-    gateEyebrow: "0m · Woodland Trailhead",
+    gateEyebrow: "PORTFOLIO · FULL-STACK / WEB DEVELOPER",
     gateGreeting: "Hi, I’m Tran Minh Chien.",
     gateIntro:
-      "While the ocean side showcases finished work, this forest trail invites you to my wooden study cabin, through a mossy stone sanctuary of competition memories, and finally to a warm twilight campfire.",
-    gateCta: "Follow the trail to the cabin",
-    gateHint: "Scroll gently to walk deeper — pauses softly at each landmark",
+      "A portfolio by an IT student focused on Java Spring Boot, Next.js, and work that has shipped. Follow the trail for selected projects, technical strengths, and milestones.",
+    gateCta: "View projects & skills",
+    gateHint: "Scroll or use the trail markers below to move between sections",
 
     cabinExtTag: "230m · The Wooden Forest Cabin",
     cabinExtTitle: "A quiet corner of an IT student who loves shipping real software.",

@@ -232,6 +232,17 @@ export function ForestRealm({
 
     const onWheel = (e: WheelEvent) => {
       if (modalOpenRef.current) return;
+
+      // Let a long field note scroll naturally before the wheel moves the camera.
+      // Without this, desktop users could only read the portion that fit in view.
+      const target = e.target as HTMLElement | null;
+      const scroller = target?.closest("[data-forest-scroll='true']") as HTMLElement | null;
+      if (scroller && scroller.scrollHeight > scroller.clientHeight + 8) {
+        const atTop = scroller.scrollTop <= 2;
+        const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+        if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) return;
+      }
+
       e.preventDefault();
       applyScrollInput(e.deltaY);
     };
@@ -411,7 +422,9 @@ export function ForestRealm({
           } else {
             if (imgEl.style.visibility !== "visible") imgEl.style.visibility = "visible";
             const localProgress = clamp((cam.z - (bgCenters[i] - 180)) / 380, 0, 1);
-            const sc = 1.03 + localProgress * 0.22;
+            // Keep the photograph close to its native scale at rest. The old 25%
+            // push-in made compressed source images feel soft, especially on phones.
+            const sc = 1.01 + localProgress * 0.09;
             imgEl.style.opacity = op.toFixed(3);
             imgEl.style.transform = `translate3d(${(cam.mx * -10).toFixed(1)}px, ${(cam.my * -6).toFixed(1)}px, 0) scale3d(${sc.toFixed(3)}, ${sc.toFixed(3)}, 1)`;
           }
@@ -463,7 +476,7 @@ export function ForestRealm({
         }
 
         if (tintOverlayRef.current) {
-          tintOverlayRef.current.style.opacity = lerp(0.32, 0.56, depthRatio).toFixed(3);
+          tintOverlayRef.current.style.opacity = lerp(0.16, 0.3, depthRatio).toFixed(3);
         }
 
         // 2. Position the 5 Warm Organic Clearings in Z-Space (leave portal transitions clear to admire the scenery!)
@@ -562,7 +575,7 @@ export function ForestRealm({
 
   return (
     <div
-      className="fixed inset-0 z-[110] h-[100dvh] w-screen overflow-hidden bg-[#151b14] text-[#f3f3eb] select-none"
+      className="fixed inset-0 z-[110] h-[100dvh] w-screen overflow-hidden bg-[#151b14] text-[#f3f3eb]"
       aria-label={isVi ? "Hành trình Rừng, Túp Lều & Lâu Đài Đá Rêu" : "Forest, Cabin & Mossy Castle Journey"}
     >
       {/* === LAYER 1: 5 REAL PHOTOREALISTIC FOREST SANCTUARIES (ZERO CSS FILTER PASSES!) === */}
@@ -603,9 +616,9 @@ export function ForestRealm({
           ref={tintOverlayRef}
           className="absolute inset-0 will-change-[opacity]"
           style={{
-            opacity: 0.3,
+            opacity: 0.2,
             background:
-              "radial-gradient(circle at 50% 48%, rgba(14, 22, 15, 0.1) 0%, rgba(12, 18, 13, 0.3) 68%, rgba(5, 9, 6, 0.58) 100%)",
+              "radial-gradient(circle at 50% 48%, rgba(14, 22, 15, 0.04) 0%, rgba(12, 18, 13, 0.18) 68%, rgba(5, 9, 6, 0.42) 100%)",
           }}
         />
       </div>
@@ -614,12 +627,12 @@ export function ForestRealm({
       <ForestCanvas camRef={camRef} />
 
       {/* === LAYER 3: WARM TIMBER TOP NAVIGATION BAR === */}
-      <header className="fixed left-0 right-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-3.5 lg:px-8">
-        <div className="forest-hud-glass mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full px-2.5 py-1.5 sm:px-5 sm:py-2">
+      <header className="forest-top-nav fixed left-0 right-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-3.5 lg:px-8">
+        <div className="forest-hud-glass mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full px-2 py-1.5 sm:px-5 sm:py-2">
           <button
             type="button"
             onClick={onExitForest}
-            className="group inline-flex items-center gap-1.5 rounded-full border border-[#d8d6c1]/25 bg-[#1c261c]/85 px-3 py-1.5 text-[11px] font-semibold text-[#f3f3eb] transition hover:border-[#bbc9aa]/65 hover:bg-[#263126] sm:gap-2 sm:px-3.5 sm:text-xs"
+            className="group inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#d8d6c1]/25 bg-[#1c261c]/85 px-3 py-1.5 text-[11px] font-semibold text-[#f3f3eb] transition hover:border-[#bbc9aa]/65 hover:bg-[#263126] sm:gap-2 sm:px-3.5 sm:text-xs"
           >
             <ArrowLeft size={13} className="text-[#c4d0b6] transition-transform group-hover:-translate-x-0.5 sm:h-[14px] sm:w-[14px]" />
             <Waves size={13} className="hidden text-[#cad8d4] sm:inline" />
@@ -629,7 +642,7 @@ export function ForestRealm({
 
           {/* Compact Mobile Readout */}
           <div className="flex items-center gap-1.5 md:hidden">
-            <span className="max-w-[96px] truncate text-[11px] font-medium text-[#f7f0e2]">
+            <span className="max-w-[72px] truncate text-[11px] font-medium text-[#f7f0e2]">
               {currentClearingInfo.short}
             </span>
           </div>
@@ -654,7 +667,7 @@ export function ForestRealm({
                   window.setTimeout(() => forestAudio.playWoodChime(), 90);
                 }
               }}
-              className={`flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition ${
+              className={`flex h-10 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition ${
                 soundEnabled
                   ? "border-[#c4d0b6]/42 bg-[#c4d0b6]/12 text-[#edf2e9]"
                   : "border-[#d8d6c1]/20 bg-white/5 text-[#d0d6ca]/70"
@@ -669,7 +682,7 @@ export function ForestRealm({
             <button
               type="button"
               onClick={() => setLanguage(language === "vi" ? "en" : "vi")}
-              className="flex h-8 items-center gap-1 rounded-full border border-[#d8d6c1]/25 bg-white/5 px-2.5 text-[11px] font-bold text-[#f3f3eb] transition hover:border-[#c4d0b6]/65"
+              className="flex h-10 items-center gap-1 rounded-full border border-[#d8d6c1]/25 bg-white/5 px-2.5 text-[11px] font-bold text-[#f3f3eb] transition hover:border-[#c4d0b6]/65"
             >
               <Languages size={13} />
               <span>{language === "vi" ? "EN" : "VI"}</span>
@@ -679,7 +692,7 @@ export function ForestRealm({
       </header>
 
       {/* === LAYER 4: 5 HANDCRAFTED NATURE SANCTUARY CLEARINGS === */}
-      <div className="fixed inset-0 z-20 flex items-center justify-center px-3 pb-24 pt-16 sm:px-6 sm:pb-24 sm:pt-20">
+      <div className="fixed inset-0 z-20 flex items-center justify-center px-3 pb-24 pt-[4.5rem] sm:px-6 sm:pb-24 sm:pt-20">
         {/* ----------------------------------------------------------------------
             STOP 0 (0m): MOSSY FOREST GATE — 100% Frameless Open-Air Title Over Real Sunbeams!
             ---------------------------------------------------------------------- */}
@@ -729,9 +742,10 @@ export function ForestRealm({
             clearingRefs.current[1] = el;
           }}
           style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}
-          className="absolute inset-x-0 mx-auto flex max-w-5xl items-center justify-center px-3 sm:px-5 lg:justify-end will-change-transform"
+          data-forest-scroll="true"
+          className="absolute inset-x-0 mx-auto flex max-h-[calc(100dvh-8.5rem)] max-w-5xl items-center justify-center overflow-y-auto px-3 sm:px-5 lg:justify-end will-change-transform"
         >
-          <div className="forest-parchment relative w-full max-w-md rounded-2xl p-5 sm:p-7">
+          <div className="forest-parchment relative w-full max-w-md rounded-xl p-4 sm:rounded-2xl sm:p-7">
             {/* Small rustic brass pin at top center */}
             <span
               aria-hidden="true"
@@ -746,11 +760,11 @@ export function ForestRealm({
               {journal.cabinExtTitle}
             </h2>
 
-            <p className="mt-2.5 text-xs leading-relaxed text-[#4b3b2c] sm:text-sm">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#4b3b2c]">
               {journal.cabinExtLead}
             </p>
 
-            <p className="mt-2 text-xs leading-relaxed text-[#4b3b2c] sm:text-sm">{journal.cabinExtBio}</p>
+            <p className="mt-2 text-sm leading-relaxed text-[#4b3b2c]">{journal.cabinExtBio}</p>
 
             {/* 3 Small Warm Printed Snapshots Peeking on the Field Note */}
             <div className="mt-4 grid grid-cols-3 gap-2">
@@ -769,7 +783,7 @@ export function ForestRealm({
                   <div className="relative aspect-[16/10] w-full overflow-hidden rounded">
                     <Image src={media.projects[project.id]} alt={project.name} fill sizes="120px" className="object-cover" />
                   </div>
-                  <p className="mt-1 truncate text-center font-mono text-[9.5px] font-semibold text-[#473626]">
+                  <p className="mt-1 truncate text-center font-mono text-[10px] font-semibold text-[#473626]">
                     {project.name}
                   </p>
                 </button>
@@ -802,30 +816,30 @@ export function ForestRealm({
           }}
           data-forest-scroll="true"
           style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}
-          className="absolute inset-x-0 mx-auto max-h-[76dvh] w-full max-w-5xl overflow-y-auto px-3 sm:px-5 will-change-transform"
+          className="absolute inset-x-0 mx-auto max-h-[calc(100dvh-8.5rem)] w-full max-w-5xl overflow-y-auto px-3 sm:px-5 will-change-transform"
         >
-          <div className="forest-parchment relative overflow-hidden rounded-2xl">
+          <div className="forest-parchment relative overflow-hidden rounded-xl sm:rounded-2xl">
             {/* Subtle vertical book-spine crease shadow down the center on desktop */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-8 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#7a5b34]/15 to-transparent lg:block"
+              className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-8 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#7a5b34]/15 to-transparent md:block"
             />
 
-            <div className="grid divide-y divide-[#cbb590]/70 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            <div className="grid divide-y divide-[#cbb590]/70 md:grid-cols-2 md:divide-x md:divide-y-0">
               {/* LEFT PAGE: Pinned build notes from real projects */}
-              <div className="p-5 sm:p-7">
+              <div className="p-4 sm:p-7">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#7a5a32]">
                     <BookOpen size={13} />
-                    {journal.cabinInTag}
+                    {isVi ? "Dự án chọn lọc" : "Selected projects"}
                   </span>
-                  <span className="font-mono text-[10px] text-[#8a6d48]">470m</span>
+                  <span className="font-mono text-[10px] text-[#8a6d48]">03 / 05</span>
                 </div>
 
                 <h3 className="font-display mt-2.5 text-xl font-bold text-[#241b13] sm:text-2xl">
                   {journal.cabinInRightTitle}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#4b3b2c]">{journal.cabinInRightSub}</p>
+                <p className="mt-1 text-sm leading-relaxed text-[#4b3b2c]">{journal.cabinInRightSub}</p>
 
                 {/* Warm ink project tabs */}
                 <div className="mt-3 flex flex-wrap gap-1.5 border-b border-[#cbb590]/65 pb-3">
@@ -839,7 +853,7 @@ export function ForestRealm({
                           forestAudio.playWoodChime();
                           setActiveProjectIdx(idx);
                         }}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                        className={`min-h-9 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                           isSel
                             ? "bg-[#2b2016] text-[#f8f1e2]"
                             : "bg-[#e7dac0]/75 text-[#4f3e2d] hover:bg-[#ded0b2]"
@@ -855,10 +869,10 @@ export function ForestRealm({
                   <p className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#8a6130]">
                     {activeProject.tag} · {activeProject.caption}
                   </p>
-                  <p className="mt-2 text-xs leading-relaxed text-[#4b3b2c] sm:text-[13px]">{activeProject.story}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[#4b3b2c]">{activeProject.story}</p>
                   <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#decba9]/70 pt-3">
                     {activeProject.stack.map((item) => (
-                      <span key={item} className="rounded-full bg-[#e9dcc2] px-2 py-1 font-mono text-[10px] font-semibold text-[#51402c]">
+                      <span key={item} className="rounded-full bg-[#e9dcc2] px-2 py-1 font-mono text-[11px] font-semibold text-[#51402c]">
                         {item}
                       </span>
                     ))}
@@ -906,11 +920,11 @@ export function ForestRealm({
               </div>
 
               {/* RIGHT PAGE: Warm ink inventory of real languages & tools */}
-              <div className="flex flex-col justify-between p-5 sm:p-7">
+              <div className="flex flex-col justify-between p-4 sm:p-7">
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#2f5233]">
-                      {journal.cabinInTag}
+                      {isVi ? "Năng lực kỹ thuật" : "Technical strengths"}
                     </span>
                     <span className="font-mono text-[10px] text-[#7a5a32]">GPA 3.58/4.0</span>
                   </div>
@@ -918,7 +932,7 @@ export function ForestRealm({
                   <h3 className="font-display mt-2.5 text-xl font-bold text-[#241b13] sm:text-2xl">
                     {journal.cabinInLeftTitle}
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#4b3b2c]">{journal.cabinInLeftSub}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[#4b3b2c]">{journal.cabinInLeftSub}</p>
 
                   <div className="mt-4 divide-y divide-[#d4c09e]/75">
                     {journal.deskCraftGroups.map((grp) => (
@@ -926,7 +940,7 @@ export function ForestRealm({
                         <p className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#7a5a32]">
                           {grp.label}
                         </p>
-                        <p className="mt-1 text-xs font-medium leading-relaxed text-[#2b2016] sm:text-[13px]">
+                        <p className="mt-1 text-sm font-medium leading-relaxed text-[#2b2016]">
                           {grp.items.join(" · ")}
                         </p>
                       </div>
@@ -941,7 +955,7 @@ export function ForestRealm({
                   <button
                     type="button"
                     onClick={() => flyToStop(3)}
-                    className="inline-flex items-center gap-1 font-bold text-[#2f5233] hover:underline underline-offset-4"
+                    className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 py-1 font-bold text-[#2f5233] hover:bg-[#e8ddc7]/70 hover:underline underline-offset-4"
                   >
                     <span>{journal.cabinInNextCta}</span>
                   </button>
@@ -960,7 +974,7 @@ export function ForestRealm({
           }}
           data-forest-scroll="true"
           style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}
-          className="absolute inset-x-0 mx-auto max-h-[76dvh] w-full max-w-5xl overflow-y-auto px-3 sm:px-5 will-change-transform"
+          className="absolute inset-x-0 mx-auto max-h-[calc(100dvh-8.5rem)] w-full max-w-5xl overflow-y-auto px-3 sm:px-5 will-change-transform"
         >
           <div className="grid items-center gap-5 lg:grid-cols-[1.08fr_0.92fr] lg:gap-7">
             {/* LEFT: 4 Real Competition Photos in Warm Cream Polaroid Mats */}
@@ -973,7 +987,7 @@ export function ForestRealm({
                   <h2 className="forest-headline font-display mt-0.5 text-xl font-bold sm:text-2xl">
                     {journal.castleTitle}
                   </h2>
-                  <p className="mt-1 max-w-xl text-xs text-[#f2dfb9]/90 drop-shadow sm:text-[13px]">{journal.castleSub}</p>
+                  <p className="mt-1 max-w-xl text-sm text-[#f2dfb9]/90 drop-shadow">{journal.castleSub}</p>
                 </div>
                 <span className="hidden font-mono text-[10px] text-[#f2dfb9]/80 sm:inline">
                   {journal.castlePhotoHint}
@@ -1037,7 +1051,7 @@ export function ForestRealm({
                         forestAudio.playCheckpointTick();
                         setActiveLetterIdx(idx);
                       }}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                      className={`min-h-9 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
                         isSel
                           ? "bg-[#2b2016] text-[#f8f1e2]"
                           : "bg-[#e7dac0]/75 text-[#4f3e2d] hover:bg-[#dcd0b5]"
@@ -1053,7 +1067,7 @@ export function ForestRealm({
                 “{activeLetter.title}”
               </h3>
 
-              <p className="mt-2.5 text-xs leading-relaxed text-[#463628] sm:text-[13.5px]">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#463628]">
                 {activeLetter.body}
               </p>
             </div>
@@ -1069,9 +1083,9 @@ export function ForestRealm({
           }}
           data-forest-scroll="true"
           style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}
-          className="absolute inset-x-0 mx-auto max-h-[76dvh] w-full max-w-2xl overflow-y-auto px-3 sm:px-5 will-change-transform"
+          className="absolute inset-x-0 mx-auto max-h-[calc(100dvh-8.5rem)] w-full max-w-2xl overflow-y-auto px-3 sm:px-5 will-change-transform"
         >
-          <div className="forest-parchment relative rounded-2xl p-6 sm:p-9">
+          <div className="forest-parchment relative rounded-xl p-5 sm:rounded-2xl sm:p-9">
             <div className="flex items-start justify-between gap-4 border-b border-[#cbb590]/70 pb-4">
               <div>
                 <p className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#8a5724]">
@@ -1094,7 +1108,7 @@ export function ForestRealm({
               </div>
             </div>
 
-            <div className="mt-4 space-y-3 text-xs leading-relaxed text-[#3f3023] sm:text-sm">
+            <div className="mt-4 space-y-3 text-sm leading-relaxed text-[#3f3023]">
               <p>
                 {journal.campLetterBody}
               </p>
@@ -1250,15 +1264,15 @@ export function ForestRealm({
       {/* === LAYER 5: WARM TIMBER BOTTOM TRAIL COMPASS (0m -> 950m) === */}
       <nav
         aria-label={isVi ? "La bàn đường rừng" : "Forest trail compass"}
-        className="fixed bottom-3 left-1/2 z-50 flex w-[min(94vw,700px)] -translate-x-1/2 flex-col items-center sm:bottom-3.5"
+        className="forest-trail-nav fixed bottom-3 left-1/2 z-50 flex w-[min(94vw,700px)] -translate-x-1/2 flex-col items-center sm:bottom-3.5"
       >
-        <div className="forest-hud-glass flex w-full items-center gap-2 rounded-full px-3 py-2 sm:gap-3 sm:px-4">
+        <div className="forest-hud-glass flex w-full items-center gap-1.5 rounded-full px-2 py-1.5 sm:gap-3 sm:px-4 sm:py-2">
           <button
             type="button"
             disabled={activeStop === 0}
             onClick={() => flyToStop(activeStop - 1)}
             aria-label={isVi ? "Điểm dừng trước" : "Previous stop"}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#d8d6c1]/22 bg-[#1c261c] text-[#f3f3eb] transition hover:border-[#c4d0b6] disabled:opacity-30"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#d8d6c1]/22 bg-[#1c261c] text-[#f3f3eb] transition hover:border-[#c4d0b6] disabled:opacity-30"
           >
             <ChevronLeft size={15} />
           </button>
@@ -1280,7 +1294,7 @@ export function ForestRealm({
                   key={cl.id}
                   type="button"
                   onClick={() => flyToStop(idx)}
-                  className="group relative z-10 flex flex-col items-center gap-0.5 rounded-full px-1.5 py-0.5 transition"
+                  className="group relative z-10 grid h-9 w-9 place-items-center rounded-full transition sm:flex sm:h-auto sm:w-auto sm:flex-col sm:gap-0.5 sm:px-1.5 sm:py-0.5"
                 >
                   <span
                     className={`h-3 w-3 rounded-full border transition-all duration-300 ${
@@ -1308,7 +1322,7 @@ export function ForestRealm({
             disabled={activeStop === clearings.length - 1}
             onClick={() => flyToStop(activeStop + 1)}
             aria-label={isVi ? "Điểm dừng kế tiếp" : "Next stop"}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#d8d6c1]/22 bg-[#1c261c] text-[#f3f3eb] transition hover:border-[#c4d0b6] disabled:opacity-30"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#d8d6c1]/22 bg-[#1c261c] text-[#f3f3eb] transition hover:border-[#c4d0b6] disabled:opacity-30"
           >
             <ChevronRight size={15} />
           </button>

@@ -24,13 +24,13 @@ interface WaterSparkle {
   size: number;
 }
 
-interface SplashDroplet {
+interface DistantManta {
   x: number;
   y: number;
   vx: number;
-  vy: number;
-  r: number;
-  alpha: number;
+  size: number;
+  phase: number;
+  direction: 1 | -1;
 }
 
 interface PlungeBubble {
@@ -41,19 +41,6 @@ interface PlungeBubble {
   r: number;
   alpha: number;
   wobble: number;
-}
-
-interface DolphinJump {
-  active: boolean;
-  t: number; // 0..1 jump arc
-  startX: number;
-  dir: 1 | -1;
-  baseY: number;
-  spanX: number;
-  arcH: number;
-  size: number;
-  splashStartDone: boolean;
-  splashEndDone: boolean;
 }
 
 function clamp(v: number, min: number, max: number) {
@@ -67,7 +54,7 @@ function lerp(a: number, b: number, t: number) {
 /**
  * Zone 0: 235vh Sticky "Sunlit Tropical Beach -> Ocean Plunge Portal" Cinema Stage!
  * - At top (progress 0.0): Alive sunlit tropical beach with 3D mouse-parallax palm fronds,
- *   leaping dolphins arcing out of turquoise waves with spray, bobbing sailboat on the horizon,
+ *   a far-off manta silhouette beneath the surface, a small sailboat on the horizon,
  *   lively white seagulls, diamond ocean glints, and lacy rolling surf foam on real golden sand.
  * - As you scroll down (progress 0.08 -> 0.72): True National Geographic over-under split-shot!
  *   A live 60fps undulating liquid wave surface physically rises from bottom to top across the screen,
@@ -165,53 +152,19 @@ export function BeachHero({
     // 3. Distant Gleaming Sailboat gliding calmly on the ocean horizon
     const sailboat = { x: w * 0.78, vx: -0.14 };
 
-    // 4. Breaching Dolphins leaping gracefully out of the turquoise sea with white spray!
-    const dolphins: DolphinJump[] = [
-      {
-        active: true,
-        t: 0.15,
-        startX: w * 0.24,
-        dir: 1,
-        baseY: h * 0.62,
-        spanX: 150,
-        arcH: 64,
-        size: 32,
-        splashStartDone: false,
-        splashEndDone: false,
-      },
-      {
-        active: false,
-        t: 0,
-        startX: w * 0.68,
-        dir: -1,
-        baseY: h * 0.6,
-        spanX: 135,
-        arcH: 54,
-        size: 26,
-        splashStartDone: false,
-        splashEndDone: false,
-      },
-    ];
-    let dolphinCooldown = 1.6;
-    const sprayDrops: SplashDroplet[] = [];
+    // 4. One soft, distant presence under the surface. It is intentionally
+    // quiet enough that the portfolio heading remains the subject of the scene.
+    const manta: DistantManta = {
+      x: w * 0.2,
+      y: h * 0.605,
+      vx: 0.055,
+      size: 18,
+      phase: 0.7,
+      direction: 1,
+    };
 
     // 5. Explosive Underwater Plunge Splash Bubbles (erupt when breaking through the wave line!)
     const plungeBubbles: PlungeBubble[] = [];
-
-    const spawnSpray = (sx: number, sy: number, count = 14) => {
-      for (let i = 0; i < count; i++) {
-        const ang = -Math.PI * (0.15 + Math.random() * 0.7);
-        const spd = 1.4 + Math.random() * 3.4;
-        sprayDrops.push({
-          x: sx + (Math.random() - 0.5) * 18,
-          y: sy,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          r: 1.5 + Math.random() * 2.8,
-          alpha: 0.92,
-        });
-      }
-    };
 
     const spawnPlungeCurtain = (waveY: number, intensity: number) => {
       const count = Math.min(18, Math.ceil(intensity * 10));
@@ -325,54 +278,30 @@ export function BeachHero({
       ctx.restore();
     };
 
-    const drawBreachingDolphin = (d: DolphinJump) => {
-      if (!d.active) return;
-      const x = d.startX + d.dir * d.spanX * d.t;
-      const arc = 4 * d.t * (1 - d.t); // 0 -> 1 -> 0 clean parabola
-      const y = d.baseY - arc * d.arcH;
-
-      // Tangent angle along jump parabola
-      const dx = d.dir * d.spanX;
-      const dy = -4 * (1 - 2 * d.t) * d.arcH;
-      const angle = Math.atan2(dy, dx);
-      const s = d.size;
+    const drawDistantManta = (opacity: number, diveOffset: number) => {
+      const wingbeat = 0.9 + Math.sin(time * 0.42 + manta.phase) * 0.07;
+      const x = manta.x + mouse.x * -3;
+      const y = manta.y + Math.sin(time * 0.24 + manta.phase) * 3 - diveOffset * 48;
+      const s = manta.size;
 
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(angle);
-      if (d.dir < 0) ctx.scale(1, -1);
+      ctx.scale(manta.direction, 1);
+      ctx.rotate(Math.sin(time * 0.2 + manta.phase) * 0.04);
+      ctx.filter = "blur(1.1px)";
+      ctx.globalAlpha = opacity;
+      ctx.fillStyle = "#0d4f62";
 
-      // Sleek gleaming ocean-slate dolphin body with sunlit silver belly
-      const grad = ctx.createLinearGradient(0, -s * 0.35, 0, s * 0.35);
-      grad.addColorStop(0, "#0c4a6e");
-      grad.addColorStop(0.55, "#0284c7");
-      grad.addColorStop(1, "#e0f2fe");
-      ctx.fillStyle = grad;
-
-      // Curved sleek body + beak + tail fluke
+      // A soft, single-shape silhouette — no glossy highlights or hard vector edge.
       ctx.beginPath();
-      ctx.moveTo(s * 0.95, 0); // nose/beak tip
-      ctx.quadraticCurveTo(s * 0.65, -s * 0.14, s * 0.32, -s * 0.28);
-      // Curved dorsal fin
-      ctx.quadraticCurveTo(s * 0.05, -s * 0.56, -s * 0.12, -s * 0.24);
-      ctx.quadraticCurveTo(-s * 0.52, -s * 0.15, -s * 0.9, -s * 0.05);
-      // Tail flukes
-      ctx.lineTo(-s * 1.15, -s * 0.28);
-      ctx.quadraticCurveTo(-s * 0.98, 0, -s * 1.12, s * 0.24);
-      ctx.lineTo(-s * 0.85, s * 0.08);
-      ctx.quadraticCurveTo(-s * 0.35, s * 0.26, s * 0.28, s * 0.2);
-      ctx.quadraticCurveTo(s * 0.62, s * 0.14, s * 0.95, 0);
+      ctx.moveTo(-s * 1.3, 0);
+      ctx.quadraticCurveTo(-s * 0.74, -s * 0.72 * wingbeat, -s * 0.12, -s * 0.24);
+      ctx.quadraticCurveTo(s * 0.18, -s * 0.56 * wingbeat, s * 1.18, -s * 0.14);
+      ctx.quadraticCurveTo(s * 0.84, 0, s * 1.3, s * 0.1);
+      ctx.quadraticCurveTo(s * 0.16, s * 0.56 * wingbeat, -s * 0.12, s * 0.25);
+      ctx.quadraticCurveTo(-s * 0.74, s * 0.72 * wingbeat, -s * 1.3, 0);
       ctx.closePath();
       ctx.fill();
-
-      // Sunlit glossy rim highlight on back
-      ctx.strokeStyle = "rgba(224, 242, 254, 0.8)";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(s * 0.72, -s * 0.08);
-      ctx.quadraticCurveTo(s * 0.22, -s * 0.28, -s * 0.52, -s * 0.12);
-      ctx.stroke();
-
       ctx.restore();
     };
 
@@ -552,53 +481,14 @@ export function BeachHero({
         ctx.fillStyle = surfGrad;
         ctx.fillRect(0, surfY - 8, w, 20);
 
-        // A4. Breaching Dolphins Leaping Gracefully Out of the Turquoise Sea!
+        // A4. A single distant manta, seen through the shallow water.
+        // It drifts slowly and fades early in the dive rather than becoming a focal point.
         if (!reducedMotion) {
-          dolphinCooldown -= 0.016;
-          dolphins.forEach((d, idx) => {
-            if (d.active) {
-              if (!d.splashStartDone && d.t > 0.04) {
-                d.splashStartDone = true;
-                spawnSpray(d.startX, d.baseY - easedDive * 70, 12);
-              }
-              d.t += 0.011;
-              if (!d.splashEndDone && d.t > 0.94) {
-                d.splashEndDone = true;
-                spawnSpray(d.startX + d.dir * d.spanX, d.baseY - easedDive * 70, 16);
-              }
-              if (d.t >= 1.02) {
-                d.active = false;
-              }
-              drawBreachingDolphin({ ...d, baseY: d.baseY - easedDive * 70 });
-            } else if (dolphinCooldown <= 0) {
-              d.active = true;
-              d.t = 0;
-              d.dir = idx === 0 ? 1 : -1;
-              d.startX = idx === 0 ? w * (0.15 + Math.random() * 0.28) : w * (0.58 + Math.random() * 0.25);
-              d.baseY = h * (0.58 + Math.random() * 0.08);
-              d.splashStartDone = false;
-              d.splashEndDone = false;
-              dolphinCooldown = 2.6 + Math.random() * 2.2;
-            }
-          });
+          manta.x += manta.vx;
+          if (manta.x > w * 0.42) manta.x = w * 0.14;
         }
-
-        // Dolphin White Water Spray Droplets
-        for (let i = sprayDrops.length - 1; i >= 0; i--) {
-          const sp = sprayDrops[i];
-          sp.x += sp.vx;
-          sp.y += sp.vy;
-          sp.vy += 0.14;
-          sp.alpha -= 0.022;
-          if (sp.alpha <= 0) {
-            sprayDrops.splice(i, 1);
-            continue;
-          }
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${sp.alpha})`;
-          ctx.fill();
-        }
+        const mantaFade = clamp(1 - (progress - 0.09) / 0.17, 0, 1) * 0.2;
+        if (mantaFade > 0.01) drawDistantManta(mantaFade, easedDive);
 
         // A5. Lively White Coastal Seagulls Soaring Across the Sky
         gulls.forEach((g) => {
@@ -1024,7 +914,7 @@ export function BeachHero({
           </div>
         </div>
 
-        {/* === LAYER 3 (FULL-VIEWPORT 60FPS FX CANVAS): SEAGULLS, LEAPING DOLPHINS, SAILBOAT, RISING WAVE MENISCUS & SPLASH BUBBLE SURGE === */}
+        {/* === LAYER 3 (FULL-VIEWPORT FX CANVAS): SUBTLE MANTA, SEAGULLS, SAILBOAT, WATERLINE & DIVE BUBBLES === */}
         <canvas
           ref={fxCanvasRef}
           aria-hidden="true"
